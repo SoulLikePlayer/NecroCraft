@@ -33,6 +33,7 @@ public class ParchedMinion extends SkeletonMinion {
 
     static{
         SYNCED_BONUS.add(ModItems.MUMMY_WRAPPING_BONUS_ITEM);
+        SYNCED_BONUS.add(ModItems.PARCHED_BONE_BONUS_ITEM);
     }
 
     /**

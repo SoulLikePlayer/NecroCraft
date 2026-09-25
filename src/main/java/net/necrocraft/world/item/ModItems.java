@@ -232,6 +232,13 @@ public class ModItems{
                     .food(ModFoods.DEHYDRATED_ROTTEN_FLESH, ModConsumables.DEHYDRATED_ROTTEN_FLESH)
     );
 
+    public static final DeferredItem<@NotNull AbstractBonusItem> PARCHED_BONE_BONUS_ITEM = registerBonus(
+            "parched_bone_bonus_item",
+            ParchedBoneBonusItem::new,
+            properties -> properties
+                    .rarity(Rarity.UNCOMMON)
+    );
+
     public static final DeferredItem<@NotNull AbstractBonusItem> NETHERIFIED_BONE_BONUS_ITEM = registerBonus(
             "netherified_bone_bonus_item",
             NetherifiedBoneBonusItem::new,

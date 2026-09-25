@@ -23,8 +23,15 @@ import net.necrocraft.world.item.bonus.BonusType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
 
 public class TrialVaultBonusItem extends AbstractBonusItem {
+    private static final Map<@NotNull UUID, @NotNull Integer> PITY_COUNTERS = new WeakHashMap<>();
+
+    private static final int PITY_WEIGHT_PER_KILL = 2;
+    private static final int PITY_HARD_CAP = 80;
 
     private static final ResourceKey<@NotNull LootTable> TABLE_COMMON =
             ResourceKey.create(Registries.LOOT_TABLE,
@@ -51,17 +58,55 @@ public class TrialVaultBonusItem extends AbstractBonusItem {
             this.ominous = ominous;
         }
 
-        static Tier roll(RandomSource random) {
+        static Tier roll(RandomSource random, int pityBonus) {
+            if (pityBonus >= Integer.MAX_VALUE) {
+                return LEGENDARY;
+            }
+
+            int[] weights = new int[values().length];
+            for (int i = 0; i < values().length; i++) {
+                weights[i] = values()[i].weight;
+            }
+
+            int legendaryIndex = LEGENDARY.ordinal();
+            weights[legendaryIndex] += pityBonus;
+
+            int toRemove = pityBonus;
+            int nothingIndex = NOTHING.ordinal();
+            int removedFromNothing = Math.min(toRemove, Math.max(0, weights[nothingIndex] - 1));
+            weights[nothingIndex] -= removedFromNothing;
+            toRemove -= removedFromNothing;
+
+            if (toRemove > 0) {
+                for (Tier t : values()) {
+                    if (t == LEGENDARY || t == NOTHING || toRemove <= 0) continue;
+                    int idx = t.ordinal();
+                    int removable = Math.max(0, weights[idx] - 1);
+                    int removed = Math.min(toRemove, removable);
+                    weights[idx] -= removed;
+                    toRemove -= removed;
+                }
+            }
+
             int total = 0;
-            for (Tier t : values()) total += t.weight;
+            for (int w : weights) total += w;
+
             int r = random.nextInt(total);
             int acc = 0;
-            for (Tier t : values()) {
-                acc += t.weight;
-                if (r < acc) return t;
+            for (int i = 0; i < values().length; i++) {
+                acc += weights[i];
+                if (r < acc) return values()[i];
             }
             return NOTHING;
         }
+    }
+
+    private static int currentPityBonus(UUID minionId) {
+        int streak = PITY_COUNTERS.getOrDefault(minionId, 0);
+        if (streak >= PITY_HARD_CAP) {
+            return Integer.MAX_VALUE;
+        }
+        return streak * PITY_WEIGHT_PER_KILL;
     }
 
     public TrialVaultBonusItem(Properties properties) {
@@ -84,7 +129,16 @@ public class TrialVaultBonusItem extends AbstractBonusItem {
         if (!(level instanceof ServerLevel serverLevel)) return;
 
         RandomSource random = serverLevel.getRandom();
-        Tier tier = Tier.roll(random);
+
+        UUID minionId = minion.getUUID();
+        int pityBonus = currentPityBonus(minionId);
+        Tier tier = Tier.roll(random, pityBonus);
+
+        if (tier == Tier.LEGENDARY) {
+            PITY_COUNTERS.remove(minionId);
+        } else {
+            PITY_COUNTERS.merge(minionId, 1, Integer::sum);
+        }
 
         NecroCraft.LOGGER.info(String.valueOf(tier));
 
@@ -168,5 +222,4 @@ public class TrialVaultBonusItem extends AbstractBonusItem {
         level.sendParticles(ParticleTypes.SMOKE,
                 minion.getX(), minion.getY() + 1, minion.getZ(), 6, 0.2, 0.2, 0.2, 0.02);
     }
-
 }

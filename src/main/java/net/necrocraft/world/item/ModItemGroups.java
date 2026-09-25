@@ -86,7 +86,8 @@ public class ModItemGroups {
 
                     ModItems.POISONED_BONE_BONUS_ITEM,
                     ModItems.WITHERED_BONE_BONUS_ITEM,
-                    ModItems.ECHOING_BONE_BONUS_ITEM
+                    ModItems.ECHOING_BONE_BONUS_ITEM,
+                    ModItems.PARCHED_BONE_BONUS_ITEM
             )
     );
 
