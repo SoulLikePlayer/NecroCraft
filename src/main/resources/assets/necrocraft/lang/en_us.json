@@ -101,6 +101,7 @@
   "effect.necrocraft.curse_of_the_frost": "Curse Of The Frost",
   "effect.necrocraft.curse_of_the_drought": "Curse Of The Drought",
   "effect.necrocraft.soul_of_undead": "Soul Of Undead",
+  "effect.necrocraft.shackles_souls": "Shackles Souls",
 
   "advancements.necrocraft.root.title": "Necrocraft",
   "advancements.necrocraft.root.description": "The first step towards necromancy",
@@ -124,7 +125,6 @@
   "advancements.necrocraft.betrayed_by_your_own_creation.description": "Killed by your own corrupted minion. It never forgave you for the shard.",
   "advancements.necrocraft.put_it_down.title": "Had to Put It Down",
   "advancements.necrocraft.put_it_down.description": "You killed your own frenzied minion before it could return the favor. A small mercy, for both of you.",
-
 
   "key.category.necrocraft.necrocraft": "NecroCraft",
 

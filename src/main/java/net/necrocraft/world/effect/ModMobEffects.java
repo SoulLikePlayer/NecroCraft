@@ -2,14 +2,19 @@ package net.necrocraft.world.effect;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.effect.curse.CurseOfTheDrought;
 import net.necrocraft.world.effect.curse.CurseOfTheFrost;
 import net.necrocraft.world.effect.curse.CurseOfTheSea;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
+
+import java.lang.reflect.MalformedParameterizedTypeException;
 
 public class ModMobEffects {
     public static final DeferredRegister<@NotNull MobEffect> MOB_EFFECTS =
@@ -34,4 +39,11 @@ public class ModMobEffects {
             MobEffectCategory.HARMFUL,
             0x5D5543
     ));
+
+    public static final Holder<@NotNull MobEffect> SHACKLES_SOULS = MOB_EFFECTS.register("shackles_souls", () -> new ShacklesSouls(
+            MobEffectCategory.HARMFUL,
+            9154528)
+                .addAttributeModifier(Attributes.MOVEMENT_SPEED, Identifier.fromNamespaceAndPath(NecroCraft.MODID, "effect.shackles_souls.slowness"), -0.5F, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                .addAttributeModifier(Attributes.MAX_HEALTH, Identifier.fromNamespaceAndPath(NecroCraft.MODID, "effect.shackles_souls.health_boost"), -16.0F, AttributeModifier.Operation.ADD_VALUE)
+    );
 }
