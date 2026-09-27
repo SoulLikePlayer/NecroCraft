@@ -1,12 +1,11 @@
 package net.necrocraft.world.entity.minion.registry;
 
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.necrocraft.world.entity.ModEntity;
 import net.necrocraft.world.item.ModItems;
-import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 
 public final class MinionEvolutionBootstrap {
 

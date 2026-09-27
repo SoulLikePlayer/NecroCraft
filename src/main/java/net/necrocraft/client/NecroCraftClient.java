@@ -61,6 +61,8 @@ public class NecroCraftClient {
         event.registerEntityRenderer(ECHOING_MINION.get(), EchoingMinionRenderer::new);
 
         event.registerEntityRenderer(ECHOING.get(), EchoingRenderer::new);
+
+        event.registerEntityRenderer(LICH_CRYSTAL.get(), LichCrystalRenderer::new);
     }
 
     @SubscribeEvent

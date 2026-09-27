@@ -122,4 +122,10 @@ public class  ModEntity {
             Echoing::new,
             MobCategory.MONSTER
     );
+
+    public static final Supplier<EntityType<@NotNull LichCrystal>> LICH_CRYSTAL = ENTITY_TYPES.registerEntityType(
+      "lich_crystal",
+      LichCrystal::new,
+      MobCategory.MISC
+    );
 }

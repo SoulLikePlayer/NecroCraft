@@ -255,6 +255,9 @@ public class ModItems{
     public static final DeferredItem<@NotNull AbstractBonusItem> TRIAL_VAULT_BONUS_ITEM =
             registerBonus("trial_vault_bonus_item", TrialVaultBonusItem::new, Rarity.RARE);
 
+    public static final DeferredItem<@NotNull Item> LICH_CRYSTAL =
+            register("lich_crystal", LichCrystalItem::new);
+
     public static final DeferredItem<@NotNull BlockItem> SOUL_CARVING_TABLE =
             ITEMS.registerSimpleBlockItem(ModBlock.SOUL_CARVING_TABLE_BLOCK);
 }
