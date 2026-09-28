@@ -5,24 +5,33 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.necrocraft.world.effect.ModMobEffects;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 public class LichCrystal extends Entity {
+    private static final double EFFECT_RADIUS = 32.0D;
+
+    private static final int EFFECT_INTERVAL = 20;
+
+    private static final int EFFECT_DURATION = EFFECT_INTERVAL * 3;
+    private static final int EFFECT_AMPLIFIER = 0;
 
     private static final EntityDataAccessor<@NotNull Boolean> DATA_SHOW_BOTTOM;
-    private static final boolean DEFAULT_SHOW_BOTTOM = true;
     public int time;
 
     public LichCrystal(EntityType<? extends @NotNull LichCrystal> type, Level level) {
@@ -53,8 +62,22 @@ public class LichCrystal extends Entity {
             if (((ServerLevel)this.level()).getDragonFight() != null && this.level().getBlockState(pos).isAir()) {
                 this.level().setBlockAndUpdate(pos, BaseFireBlock.getState(this.level(), pos));
             }
-        }
 
+            if (this.time % EFFECT_INTERVAL == 0) {
+                List<LivingEntity> livingEntity = this.level().getEntitiesOfClass(
+                        LivingEntity.class,
+                        this.getBoundingBox().inflate(EFFECT_RADIUS)
+                );
+
+                for (LivingEntity entity : livingEntity) {
+                    if (!entity.is(EntityTypeTags.UNDEAD) && !entity.hasEffect(ModMobEffects.SOUL_OF_UNDEAD)) {
+                        entity.addEffect(new MobEffectInstance(ModMobEffects.SHACKLES_SOULS, EFFECT_DURATION, EFFECT_AMPLIFIER));
+                    } else {
+                        entity.addEffect(new MobEffectInstance(ModMobEffects.LIBERATION_SOULLESS, EFFECT_DURATION, EFFECT_AMPLIFIER));
+                    }
+                }
+            }
+        }
     }
 
     protected void addAdditionalSaveData(ValueOutput output) {
@@ -73,7 +96,9 @@ public class LichCrystal extends Entity {
         return !this.isInvulnerableToBase(source) && !(source.getEntity() instanceof EnderDragon);
     }
 
-    public final boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+    public final boolean hurtServer(@NotNull ServerLevel level,
+                                    @NotNull DamageSource source,
+                                    float damage) {
         if (this.isInvulnerableToBase(source)) {
             return false;
         } else if (source.getEntity() instanceof EnderDragon) {
@@ -82,7 +107,6 @@ public class LichCrystal extends Entity {
             if (!this.isRemoved()) {
                 this.remove(RemovalReason.KILLED);
             }
-
             return true;
         }
     }
@@ -92,7 +116,7 @@ public class LichCrystal extends Entity {
     }
 
     public boolean showsBottom() {
-        return (Boolean)this.getEntityData().get(DATA_SHOW_BOTTOM);
+        return this.getEntityData().get(DATA_SHOW_BOTTOM);
     }
 
     public boolean shouldRenderAtSqrDistance(double distance) {

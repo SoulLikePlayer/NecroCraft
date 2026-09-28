@@ -5,6 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.necrocraft.core.NecroCraft;
@@ -42,8 +43,16 @@ public class ModMobEffects {
 
     public static final Holder<@NotNull MobEffect> SHACKLES_SOULS = MOB_EFFECTS.register("shackles_souls", () -> new ShacklesSouls(
             MobEffectCategory.HARMFUL,
-            9154528)
+            0x52ff11)
                 .addAttributeModifier(Attributes.MOVEMENT_SPEED, Identifier.fromNamespaceAndPath(NecroCraft.MODID, "effect.shackles_souls.slowness"), -0.5F, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
                 .addAttributeModifier(Attributes.MAX_HEALTH, Identifier.fromNamespaceAndPath(NecroCraft.MODID, "effect.shackles_souls.health_boost"), -16.0F, AttributeModifier.Operation.ADD_VALUE)
+    );
+
+    public static final Holder<@NotNull MobEffect> LIBERATION_SOULLESS = MOB_EFFECTS.register("liberation_soulless", () -> new LiberationSoulless(
+            MobEffectCategory.BENEFICIAL,
+            0x52ff11)
+                .addAttributeModifier(Attributes.ATTACK_DAMAGE, Identifier.fromNamespaceAndPath(NecroCraft.MODID, "effect.liberation_soulless.strength"), 2.0F, AttributeModifier.Operation.ADD_VALUE)
+                .addAttributeModifier(Attributes.MOVEMENT_SPEED, Identifier.fromNamespaceAndPath(NecroCraft.MODID, "effect.liberation_soulless.mouvement_speed"), 0.1F, AttributeModifier.Operation.ADD_VALUE)
+                .addAttributeModifier(Attributes.ATTACK_SPEED, Identifier.fromNamespaceAndPath(NecroCraft.MODID, "effect.liberation_soulless.attack_speed"), 0.2F, AttributeModifier.Operation.ADD_VALUE)
     );
 }
