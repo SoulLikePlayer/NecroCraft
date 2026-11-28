@@ -72,8 +72,14 @@ public class LichCrystal extends Entity {
                 for (LivingEntity entity : livingEntity) {
                     if (!entity.is(EntityTypeTags.UNDEAD) && !entity.hasEffect(ModMobEffects.SOUL_OF_UNDEAD)) {
                         entity.addEffect(new MobEffectInstance(ModMobEffects.SHACKLES_SOULS, EFFECT_DURATION, EFFECT_AMPLIFIER));
+                        if (entity.hasEffect(ModMobEffects.LIBERATION_SOULLESS)){
+                            entity.removeEffect(ModMobEffects.LIBERATION_SOULLESS);
+                        }
                     } else {
                         entity.addEffect(new MobEffectInstance(ModMobEffects.LIBERATION_SOULLESS, EFFECT_DURATION, EFFECT_AMPLIFIER));
+                        if (entity.hasEffect(ModMobEffects.SHACKLES_SOULS)){
+                            entity.removeEffect(ModMobEffects.SHACKLES_SOULS);
+                        }
                     }
                 }
             }

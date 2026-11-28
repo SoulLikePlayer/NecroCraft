@@ -15,8 +15,6 @@ import net.necrocraft.world.effect.curse.CurseOfTheSea;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
 
-import java.lang.reflect.MalformedParameterizedTypeException;
-
 public class ModMobEffects {
     public static final DeferredRegister<@NotNull MobEffect> MOB_EFFECTS =
             DeferredRegister.create(Registries.MOB_EFFECT, NecroCraft.MODID);
@@ -24,6 +22,11 @@ public class ModMobEffects {
     public static final Holder<@NotNull MobEffect> SOUL_OF_UNDEAD = MOB_EFFECTS.register("soul_of_undead", () -> new SoulOfUndead(
             MobEffectCategory.NEUTRAL,
             0xADD8E6
+    ));
+
+    public static final Holder<@NotNull MobEffect> POWER_OF_NECROMANCER = MOB_EFFECTS.register("power_of_necromancer", () -> new PowerOfNecromancer(
+            MobEffectCategory.BENEFICIAL,
+            0x4B0082
     ));
 
     public static final Holder<@NotNull MobEffect> CURSE_OF_THE_SEA = MOB_EFFECTS.register("curse_of_the_sea", () -> new CurseOfTheSea(

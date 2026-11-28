@@ -27,6 +27,8 @@ public final class SoulOfUndeadAbilities {
     private static final float EMPOWER_SOUL_COST = 25.0F;
     private static final int EMPOWER_COOLDOWN_TICKS = 200;
 
+    private static final double POWER_OF_NECROMENCER_MULTIPLICATION = 1.5;
+
     private static final Map<UUID, Long> LAST_HEAL_TICK = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_EMPOWER_TICK = new ConcurrentHashMap<>();
 
@@ -44,7 +46,7 @@ public final class SoulOfUndeadAbilities {
             return;
         }
 
-        player.heal(HEAL_AMOUNT);
+        player.heal(applyMultiplicator(player) ? (float) (HEAL_AMOUNT * POWER_OF_NECROMENCER_MULTIPLICATION) : HEAL_AMOUNT);
         player.level().playSound(
                 null,
                 player.getX(), player.getY(), player.getZ(),
@@ -66,7 +68,7 @@ public final class SoulOfUndeadAbilities {
 
         List<AbstractMinion> minions = player.level().getEntitiesOfClass(
                 AbstractMinion.class,
-                player.getBoundingBox().inflate(EMPOWER_RADIUS),
+                player.getBoundingBox().inflate(applyMultiplicator(player) ? EMPOWER_RADIUS * POWER_OF_NECROMENCER_MULTIPLICATION : EMPOWER_RADIUS),
                 minion -> Objects.requireNonNull(minion.getOwner()).is(player)
         );
 
@@ -107,5 +109,9 @@ public final class SoulOfUndeadAbilities {
         }
         player.setData(ModAttachments.SOUL_GAUGE, gauge - cost);
         return false;
+    }
+
+    private static boolean applyMultiplicator(ServerPlayer player){
+        return player.hasEffect(ModMobEffects.POWER_OF_NECROMANCER);
     }
 }

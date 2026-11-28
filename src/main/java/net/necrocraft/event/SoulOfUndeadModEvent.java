@@ -1,12 +1,14 @@
 package net.necrocraft.event;
 
 import net.minecraft.client.resources.sounds.Sound;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,11 +24,13 @@ import net.necrocraft.core.NecroCraft;
 import net.necrocraft.util.AdvancementUtil;
 import net.necrocraft.world.effect.ModMobEffects;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.*;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.UUID;
@@ -59,19 +63,24 @@ public class SoulOfUndeadModEvent {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onMobEffectRemove(MobEffectEvent.Remove event) {
-        LivingEntity entity = event.getEntity();
-        if (event.getEffectInstance() == null) return;
-        if (!event.getEffectInstance()
-                .getEffect().is(ModMobEffects.SOUL_OF_UNDEAD)) return;
+            LivingEntity entity = event.getEntity();
+            Holder<MobEffect> effect = event.getEffect();
 
-        if (entity.getUseItem().getItem().equals(Items.MILK_BUCKET)) {
-            event.setCanceled(true);
+            if (isProtectedEffect(entity, effect)) {
+                event.setCanceled(true);
+                return;
+            }
+
+            if (effect.is(ModMobEffects.SOUL_OF_UNDEAD)
+                    && entity.getUseItem().is(Items.MILK_BUCKET)) {
+                event.setCanceled(true);
+            }
         }
-    }
 
-    @SubscribeEvent
+
+        @SubscribeEvent
     public static void onMobEatGoldenApple(LivingEntityUseItemEvent.Finish event){
         ItemStack item = event.getItem();
         LivingEntity entity = event.getEntity();
@@ -79,7 +88,8 @@ public class SoulOfUndeadModEvent {
 
         if(item.is(Items.GOLDEN_APPLE)
                 && entity.hasEffect(MobEffects.WEAKNESS)
-                && entity.hasEffect(ModMobEffects.SOUL_OF_UNDEAD)){
+                && entity.hasEffect(ModMobEffects.SOUL_OF_UNDEAD)
+                && !entity.hasEffect(ModMobEffects.POWER_OF_NECROMANCER)){
 
             if(entity instanceof ServerPlayer player){
                 AdvancementUtil.grant(player, "dont_repeat_this_mistake");
@@ -110,11 +120,8 @@ public class SoulOfUndeadModEvent {
 
     @SubscribeEvent
     public static void onMobEffectRemoveGauge(MobEffectEvent.Remove event) {
-        LivingEntity entity = event.getEntity();
-        if (event.getEffectInstance() == null) return;
-        if (!event.getEffectInstance().getEffect().is(ModMobEffects.SOUL_OF_UNDEAD)) return;
-
-        entity.setData(ModAttachments.SOUL_GAUGE, 0f);
+        if (!event.getEffect().is(ModMobEffects.SOUL_OF_UNDEAD)) return;
+        event.getEntity().setData(ModAttachments.SOUL_GAUGE, 0f);
     }
 
     @SubscribeEvent
@@ -169,5 +176,12 @@ public class SoulOfUndeadModEvent {
         if (pending == null) return;
 
         newPlayer.addEffect(pending);
+    }
+
+    private static boolean isProtectedEffect(LivingEntity entity, Holder<@NotNull MobEffect> effect) {
+        if (effect.is(ModMobEffects.POWER_OF_NECROMANCER)) return true;
+
+        return effect.is(ModMobEffects.SOUL_OF_UNDEAD)
+                && entity.hasEffect(ModMobEffects.POWER_OF_NECROMANCER);
     }
 }
