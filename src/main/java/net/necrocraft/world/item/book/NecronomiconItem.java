@@ -6,6 +6,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 import net.necrocraft.client.NecronomiconClientHooks;
 import org.jetbrains.annotations.NotNull;
 

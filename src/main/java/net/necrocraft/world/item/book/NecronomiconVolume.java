@@ -4,7 +4,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 public enum NecronomiconVolume {
-    VOLUME_1("volume_1", 1);
+    VOLUME_1("volume_1", 3);
 
     public static final int MAX_PAGE_COUNT = 6;
 
