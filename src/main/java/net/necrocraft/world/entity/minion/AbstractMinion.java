@@ -128,6 +128,9 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
      */
     private @Nullable BlockPos openedChestPos;
 
+    protected static final EntityDataAccessor<@NotNull Integer> DATA_PROFESSION_ID =
+            SynchedEntityData.defineId(AbstractMinion.class, EntityDataSerializers.INT);
+
     /**
      * @param type  the entity type this minion is instantiated from
      * @param level the level the minion is created in
@@ -258,6 +261,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
         super.defineSynchedData(entityData);
         entityData.define(DATA_SUMMONER_UUID_ID, Optional.empty());
         entityData.define(DATA_NEMESIS_ID, false);
+        entityData.define(DATA_PROFESSION_ID, MinionProfession.NONE.ordinal());
     }
 
     /**
@@ -296,6 +300,9 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
         this.setSedentary(input.getBooleanOr("isSedentary", false));
         this.setWandering(input.getBooleanOr("isWandering", false));
         this.inventoryItems.clear();
+
+        this.syncProfession();
+
         ContainerHelper.loadAllItems(input, this.inventoryItems);
     }
 
@@ -549,6 +556,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
      */
     public void setBonuses(@NotNull List<Identifier> bonuses) {
         this.bonuses = new ArrayList<>(bonuses);
+        this.syncProfession();
     }
 
     /**
@@ -558,6 +566,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
      */
     public void removeBonus(@NotNull Identifier bonusId) {
         this.bonuses.remove(bonusId);
+        this.syncProfession();
     }
 
     /**
@@ -1124,5 +1133,23 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
     @Override
     public boolean fireImmune() {
         return bonuses.contains(ModItems.NETHERIFIED_BONE_BONUS_ITEM.getId());
+    }
+
+    public MinionProfession getProfession() {
+        return MinionProfession.byId(this.entityData.get(DATA_PROFESSION_ID));
+    }
+
+    private void syncProfession() {
+        MinionProfession profession = MinionProfession.NONE;
+        for (Identifier bonusId : this.bonuses) {
+            Optional<AbstractBonusItem> bonus = BonusUtil.resolve(bonusId);
+            if (bonus.isPresent() && bonus.get().getProfession() != MinionProfession.NONE) {
+                profession = bonus.get().getProfession();
+                break;
+            }
+        }
+        if (profession != this.getProfession()) {
+            this.entityData.set(DATA_PROFESSION_ID, profession.ordinal());
+        }
     }
 }

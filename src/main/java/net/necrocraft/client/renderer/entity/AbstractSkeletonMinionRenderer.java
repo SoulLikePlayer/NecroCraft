@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.Items;
 import net.necrocraft.client.model.minion.skeleton.SkeletonMinionModel;
+import net.necrocraft.client.renderer.entity.layers.ProfessionLayer;
 import net.necrocraft.client.renderer.entity.state.SkeletonMinionRenderState;
 import net.necrocraft.world.entity.minion.impl.SkeletonMinion;
 import net.necrocraft.world.item.ModItems;
@@ -25,6 +26,7 @@ public abstract class AbstractSkeletonMinionRenderer<T extends SkeletonMinion, S
     public AbstractSkeletonMinionRenderer(EntityRendererProvider.Context context, ArmorModelSet<ModelLayerLocation> armorSet, SkeletonMinionModel<S> bodyModel) {
         super(context, bodyModel, 0.5F);
         this.addLayer(new HumanoidArmorLayer(this, ArmorModelSet.bake(armorSet, context.getModelSet(), SkeletonMinionModel::new), context.getEquipmentRenderer()));
+        this.addLayer(new ProfessionLayer<>(this, context.getModelSet(), s -> s.profession));
     }
 
     public void extractRenderState(T entity, S state, float partialTicks) {
@@ -32,6 +34,7 @@ public abstract class AbstractSkeletonMinionRenderer<T extends SkeletonMinion, S
         state.isAggressive = entity.isAggressive();
         state.isHoldingBow = entity.getMainHandItem().is(Items.BOW);
         state.isNemesis = entity.getNemesis();
+        state.profession = entity.getProfession();
     }
 
     protected boolean isShaking(S state) {

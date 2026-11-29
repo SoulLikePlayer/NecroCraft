@@ -1,6 +1,7 @@
 package net.necrocraft.world.item.bonus.impl;
 
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.MinionProfession;
 import net.necrocraft.world.item.bonus.AbstractBonusItem;
 import net.necrocraft.world.item.bonus.BonusType;
 import org.jetbrains.annotations.NotNull;
@@ -23,5 +24,10 @@ public class FarmerBonusItem extends AbstractBonusItem {
 
     @Override
     public void applyEffectes(@NotNull AbstractMinion minion) {
+    }
+
+    @Override
+    public @NotNull MinionProfession getProfession() {
+        return MinionProfession.FARMER;
     }
 }

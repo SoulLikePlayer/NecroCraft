@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.necrocraft.client.gui.SoulGaugeOverlay;
 import net.necrocraft.client.gui.screens.inventory.CarvingScreen;
 import net.necrocraft.client.gui.screens.inventory.MinionInventoryScreen;
+import net.necrocraft.client.model.minion.FarmerHatModel;
 import net.necrocraft.client.particles.NemesisSoulParticle;
 import net.necrocraft.client.renderer.entity.*;
 import net.necrocraft.client.renderer.entity.state.SkeletonMinionRenderState;
@@ -63,6 +64,11 @@ public class NecroCraftClient {
         event.registerEntityRenderer(ECHOING.get(), EchoingRenderer::new);
 
         event.registerEntityRenderer(LICH_CRYSTAL.get(), LichCrystalRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(FarmerHatModel.LAYER, FarmerHatModel::createLayer);
     }
 
     @SubscribeEvent

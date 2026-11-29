@@ -3,6 +3,7 @@ package net.necrocraft.world.item.bonus;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.MinionProfession;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
@@ -28,6 +29,10 @@ public abstract class AbstractBonusItem extends Item {
      */
     public @NotNull BonusTrigger getBonusTrigger(){
         return BonusTrigger.NONE;
+    }
+
+    public @NotNull MinionProfession getProfession() {
+        return MinionProfession.NONE;
     }
 
     /** Effect applied to every minion carrying this bonus when {@link #getBonusTrigger()} fires. */

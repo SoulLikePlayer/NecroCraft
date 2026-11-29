@@ -11,6 +11,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.necrocraft.client.model.minion.zombie.ZombieMinionModel;
+import net.necrocraft.client.renderer.entity.layers.ProfessionLayer;
 import net.necrocraft.client.renderer.entity.state.ZombieMinionRenderState;
 import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.entity.minion.impl.ZombieMinion;
@@ -24,6 +25,7 @@ public abstract class AbstractZombieMinionRenderer<T extends ZombieMinion, S ext
     protected AbstractZombieMinionRenderer(EntityRendererProvider.Context context, M model, ArmorModelSet<M> armorSet) {
         super(context, model, 0.5F);
         this.addLayer(new HumanoidArmorLayer(this, armorSet, context.getEquipmentRenderer()));
+        this.addLayer(new ProfessionLayer<>(this, context.getModelSet(), s -> s.profession));
     }
 
     public @NotNull Identifier getTextureLocation(S state) {
@@ -34,6 +36,7 @@ public abstract class AbstractZombieMinionRenderer<T extends ZombieMinion, S ext
         super.extractRenderState(entity, state, partialTicks);
         state.isAggressive = entity.isAggressive();
         state.isNemesis = entity.getNemesis();
+        state.profession = entity.getProfession();
     }
 
     protected boolean isShaking(S state) {
