@@ -9,8 +9,7 @@
   "key": {
     "E": [
       "minecraft:echo_shard",
-      "necrocraft:necrotic_shard",
-      "minecraft:amethyst_shard"
+      "necrocraft:necrotic_shard"
     ],
     "S": [
       "minecraft:soul_sand",

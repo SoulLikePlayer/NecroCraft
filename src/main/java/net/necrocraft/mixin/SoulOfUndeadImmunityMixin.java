@@ -13,12 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class SoulOfUndeadImmunityMixin {
 
     @Inject(method = "canBeAffected", at = @At("HEAD"), cancellable = true)
-    private void necrocraft$blockRegenAndPoison(MobEffectInstance effectInstance, CallbackInfoReturnable<Boolean> cir) {
+    private void necrocraft$blockRegenAndPoison(MobEffectInstance newEffect, CallbackInfoReturnable<Boolean> cir) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (!self.hasEffect(ModMobEffects.SOUL_OF_UNDEAD)) return;
 
-        if (effectInstance.getEffect().is(MobEffects.POISON)
-                || effectInstance.getEffect().is(MobEffects.REGENERATION)) {
+        if (newEffect.getEffect().is(MobEffects.POISON)
+                || newEffect.getEffect().is(MobEffects.REGENERATION)) {
             cir.setReturnValue(false);
         }
     }

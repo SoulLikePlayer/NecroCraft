@@ -44,24 +44,19 @@ public class NecroCraftClient {
 
         event.registerEntityRenderer(DROWNED_MINION.get(), DrownedMinionRenderer::new);
         event.registerEntityRenderer(ABYSSAL_DROWNED_MINION.get(), AbyssalDrownedRenderer::new);
-
         event.registerEntityRenderer(STRAY_MINION.get(), StrayMinionRenderer::new);
         event.registerEntityRenderer(FROSTY_MINION.get(), FrostyMinionRenderer::new);
-
         event.registerEntityRenderer(PARCHED_MINION.get(), ParchedMinionRenderer::new);
-
         event.registerEntityRenderer(BOGGED_MINION.get(), BoggedMinionRenderer::new);
         event.registerEntityRenderer(BLIGHTED_MINION.get(), BlightedMinionRenderer::new);
-
         event.registerEntityRenderer(HUSK_MINION.get(), HuskMinionRenderer::new);
         event.registerEntityRenderer(ARIDIFIED_MINION.get(), AridifiedMinionRenderer::new);
         event.registerEntityRenderer(IGNITED_MINION.get(), IgnitedMinionRenderer::new);
-
         event.registerEntityRenderer(SKELETON_MINION.get(), SkeletonMinionRenderer::new);
-
         event.registerEntityRenderer(ECHOING_MINION.get(), EchoingMinionRenderer::new);
 
         event.registerEntityRenderer(ECHOING.get(), EchoingRenderer::new);
+        event.registerEntityRenderer(MIRAGE.get(), MirageRenderer::new);
 
         event.registerEntityRenderer(LICH_CRYSTAL.get(), LichCrystalRenderer::new);
     }

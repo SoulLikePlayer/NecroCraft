@@ -1,6 +1,7 @@
 package net.necrocraft.event;
 
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.monster.skeleton.Bogged;
 import net.minecraft.world.entity.monster.skeleton.Parched;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.necrocraft.core.NecroCraft;
+import net.necrocraft.world.entity.monster.phantom.Mirage;
 import net.necrocraft.world.entity.monster.skeleton.Echoing;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -77,5 +79,11 @@ public class ModAttributeSupplierEvent {
                 Stray.createAttributes()
                         .add(Attributes.MOVEMENT_SPEED, 0.05F)
                         .build()
-        );    }
+        );
+
+        event.put(MIRAGE.get(),
+                Mirage.createAttribute()
+                        .build()
+        );
+    }
 }

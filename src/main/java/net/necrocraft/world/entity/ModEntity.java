@@ -13,6 +13,7 @@ import net.necrocraft.world.entity.minion.impl.husk.HuskMinion;
 import net.necrocraft.world.entity.minion.impl.husk.IgnitedMinion;
 import net.necrocraft.world.entity.minion.impl.stray.FrostyMinion;
 import net.necrocraft.world.entity.minion.impl.stray.StrayMinion;
+import net.necrocraft.world.entity.monster.phantom.Mirage;
 import net.necrocraft.world.entity.monster.skeleton.Echoing;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
@@ -120,6 +121,12 @@ public class  ModEntity {
     public static final Supplier<EntityType<@NotNull Echoing>> ECHOING = ENTITY_TYPES.registerEntityType(
             "echoing",
             Echoing::new,
+            MobCategory.MONSTER
+    );
+
+    public static final Supplier<EntityType<@NotNull Mirage>> MIRAGE = ENTITY_TYPES.registerEntityType(
+            "mirage",
+            Mirage::new,
             MobCategory.MONSTER
     );
 
