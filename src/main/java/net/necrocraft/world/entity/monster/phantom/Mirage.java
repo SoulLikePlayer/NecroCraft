@@ -8,7 +8,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -27,7 +26,7 @@ import java.util.UUID;
 
 public class Mirage extends Phantom {
 
-    private static final EntityDataAccessor<Boolean> DATA_ILLUSION =
+    private static final EntityDataAccessor<@NotNull Boolean> DATA_ILLUSION =
             SynchedEntityData.defineId(Mirage.class, EntityDataSerializers.BOOLEAN);
 
     private static final BlockParticleOption DUST =
@@ -156,12 +155,7 @@ public class Mirage extends Phantom {
             return;
         }
 
-        float anim = Mth.cos((float) ((this.getUniqueFlapTickOffset() + this.tickCount) * 7.448451F * ((float) Math.PI / 180F) + (float) Math.PI));
-        float nextAnim = Mth.cos((float) ((this.getUniqueFlapTickOffset() + this.tickCount + 1) * 7.448451F * ((float) Math.PI / 180F) + (float) Math.PI));
-        if (anim > 0.0F && nextAnim <= 0.0F) {
-            this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.PHANTOM_FLAP, this.getSoundSource(),
-                    0.95F + this.random.nextFloat() * 0.05F, 0.95F + this.random.nextFloat() * 0.05F, false);
-        }
+        float anim = Mth.cos((this.getUniqueFlapTickOffset() + this.tickCount) * 7.448451F * ((float) Math.PI / 180F) + (float) Math.PI);
 
         float width = this.getBbWidth() * 1.48F;
         float c = Mth.cos(this.getYRot() * ((float) Math.PI / 180F)) * width;

@@ -239,6 +239,11 @@ public class ModItems{
                     .rarity(Rarity.UNCOMMON)
     );
 
+    public static final DeferredItem<@NotNull AbstractBonusItem> MIRAGE_MEMBRANE_BONUS_ITEM = registerBonus(
+            "mirage_membrane_bonus_item",
+            MirageMembraneBonusItem::new
+    );
+
     public static final DeferredItem<@NotNull AbstractBonusItem> NETHERIFIED_BONE_BONUS_ITEM = registerBonus(
             "netherified_bone_bonus_item",
             NetherifiedBoneBonusItem::new,

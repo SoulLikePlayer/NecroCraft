@@ -22,6 +22,7 @@ public class HuskMinion extends ZombieMinion {
     static {
         SYNCED_BONUS.add(ModItems.DEHYDRATED_ROTTEN_FLESH_BONUS_ITEM);
         SYNCED_BONUS.add(ModItems.CRACKED_HUSK_JAW_BONUS_ITEM);
+        SYNCED_BONUS.add(ModItems.MIRAGE_MEMBRANE_BONUS_ITEM);
     }
 
     /**

@@ -6,6 +6,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.necrocraft.core.NecroCraft;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
@@ -27,7 +28,19 @@ public class ModItemGroups {
                     ModItems.NEMESIS_SHARD,
                     ModItems.NECROTIC_APPLE,
 
-                    ModItems.SOUL_CARVING_TABLE
+                    ModItems.SOUL_CARVING_TABLE,
+
+                    ModItems.PARCHED_BONE_BONUS_ITEM,
+                    ModItems.DEHYDRATED_ROTTEN_FLESH_BONUS_ITEM,
+                    ModItems.MIRAGE_MEMBRANE_BONUS_ITEM,
+
+                    ModItems.POISONED_BONE_BONUS_ITEM,
+
+                    ModItems.WITHERED_BONE_BONUS_ITEM,
+
+                    ModItems.NETHERIFIED_BONE_BONUS_ITEM,
+
+                    ModItems.FROSTY_BONE_BONUS_ITEM
             )
     );
 
