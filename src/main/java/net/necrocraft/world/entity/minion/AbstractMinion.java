@@ -715,8 +715,10 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
     @Override
     public boolean hurtServer(@NotNull ServerLevel level, @NotNull DamageSource source, float damage) {
         this.lastCombatTick = this.tickCount;
-        fireTrigger(BonusTrigger.ON_HIT);
-        fireSyncedTrigger(BonusTrigger.ON_HIT);
+        if(source.getEntity() != getOwner() || getNemesis()) {
+            fireTrigger(BonusTrigger.ON_HIT);
+            fireSyncedTrigger(BonusTrigger.ON_HIT);
+        }
         return super.hurtServer(level, source, damage);
     }
 

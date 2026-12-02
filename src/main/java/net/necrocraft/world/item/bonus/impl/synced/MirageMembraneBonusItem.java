@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.block.Blocks;
 import net.necrocraft.world.entity.minion.AbstractMinion;
@@ -14,6 +15,8 @@ import net.necrocraft.world.item.bonus.AbstractBonusItem;
 import net.necrocraft.world.item.bonus.BonusTrigger;
 import net.necrocraft.world.item.bonus.BonusType;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 
 public class MirageMembraneBonusItem extends AbstractBonusItem {
     private static final int COOLDOWN = 300;
@@ -45,9 +48,13 @@ public class MirageMembraneBonusItem extends AbstractBonusItem {
         if (!(minion.level() instanceof ServerLevel level)) return;
 
         minion.addEffect(new MobEffectInstance(MobEffects.SPEED, 80, 0));
-        for (Monster m : level.getEntitiesOfClass(Monster.class, minion.getBoundingBox().inflate(5.0D))) {
-            m.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0));
-            m.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0));
+        for (LivingEntity l : level.getEntitiesOfClass(LivingEntity.class, minion.getBoundingBox().inflate(5.0D))) {
+            if(Objects.equals(minion.getOwner(), l) && !minion.getNemesis()){
+                break;
+            }
+
+            l.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0));
+            l.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0));
         }
         level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
                 minion.getX(), minion.getY(0.5D), minion.getZ(), 40, 1.5, 0.5, 1.5, 0.05);
