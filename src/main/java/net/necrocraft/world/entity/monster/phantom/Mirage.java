@@ -1,5 +1,6 @@
 package net.necrocraft.world.entity.monster.phantom;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -8,16 +9,16 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.NotNull;
 
@@ -56,6 +57,14 @@ public class Mirage extends Phantom {
                 .add(Attributes.FLYING_SPEED, 0.6D)
                 .add(Attributes.ARMOR, 0.0D)
                 .add(Attributes.ATTACK_KNOCKBACK, 0.0D);
+    }
+
+    public static boolean checkMirageSpawnRules(EntityType<@NotNull Mirage> type, ServerLevelAccessor level,
+                                                EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
+        if (!level.getLevel().isBrightOutside()) return false;
+        if (!level.canSeeSky(pos)) return false;
+        return Mob.checkMobSpawnRules(type, level, reason, pos, random);
     }
 
     @Override

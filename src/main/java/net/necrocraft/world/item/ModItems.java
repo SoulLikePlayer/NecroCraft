@@ -155,6 +155,13 @@ public class ModItems{
                     .spawnEgg(ModEntity.ECHOING.get())
     );
 
+    public static final DeferredItem<@NotNull Item> MIRAGE_SPAWN_EGG = register(
+            "mirage_spawn_egg",
+            SpawnEggItem::new,
+            properties -> properties
+                    .spawnEgg(ModEntity.MIRAGE.get())
+    );
+
     public static final DeferredItem<@NotNull AbstractBonusItem> SOLID_SKIN_BONUS_ITEM =
             registerBonus("solid_skin_bonus_item", SolidSkinBonusItem::new);
 

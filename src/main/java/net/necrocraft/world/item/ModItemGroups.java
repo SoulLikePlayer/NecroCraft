@@ -109,7 +109,8 @@ public class ModItemGroups {
             ModItems.ECHOING_SPAWN_EGG,
             Component.translatable("itemGroup.necrocraft.spawn_egg"),
             List.of(
-                    ModItems.ECHOING_SPAWN_EGG
+                    ModItems.ECHOING_SPAWN_EGG,
+                    ModItems.MIRAGE_SPAWN_EGG
             )
     );
 
