@@ -11,12 +11,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.RangedAttackMob;
@@ -39,11 +41,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.necrocraft.core.ModAttachments;
 import net.necrocraft.util.AdvancementUtil;
+import net.necrocraft.world.entity.ai.brain.MinionAi;
 import net.necrocraft.world.entity.ai.goal.*;
-import net.necrocraft.world.entity.ai.goal.farmer.FarmCropsGoal;
-import net.necrocraft.world.entity.ai.goal.farmer.PlantSeedsGoal;
-import net.necrocraft.world.entity.ai.goal.farmer.TillFarmlandGoal;
-import net.necrocraft.world.entity.ai.goal.hunter.HuntPreyGoal;
 import net.necrocraft.world.entity.minion.impl.SkeletonMinion;
 import net.necrocraft.world.entity.minion.impl.ZombieMinion;
 import net.necrocraft.world.inventory.MinionInventoryMenu;
@@ -74,7 +73,6 @@ import java.util.*;
  *
  */
 public abstract class AbstractMinion extends PathfinderMob implements OwnableEntity, Container, ContainerUser, RangedAttackMob {
-
     public static final ArrayList<DeferredItem<@NotNull AbstractBonusItem>> SYNCED_BONUS = new ArrayList<>();
 
     /**
@@ -193,18 +191,11 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
                 new MinionSpearUseGoal<>(this, 1.0F, 1.0F, 10.0F, 2.0F),
                 () -> !this.isSedentary() && this.isHoldingWeapon().equals(WeaponType.SPEAR)));
 
-        this.goalSelector.addGoal(2, new FarmCropsGoal(this, 1.0D, 6));
-        this.goalSelector.addGoal(3, new GatedGoal(new PlantSeedsGoal(this, 1.0D, 6), this::canAutoPlant));
-        this.goalSelector.addGoal(4, new GatedGoal(new TillFarmlandGoal(this, 1.0D, 6), this::canAutoTill));
         this.goalSelector.addGoal(5, new StoreItemsInContainerGoal(this, 1.0D));
-        this.goalSelector.addGoal(7, new GatedGoal(new FollowSummonerGoal(this, 1.0F, 10.0F, 2.0F), () -> !this.isSedentary() && !this.getNemesis() && !this.getWandering()));
         this.goalSelector.addGoal(8, new GatedGoal(new WaterAvoidingRandomStrollGoal(this, 0.6D), this::getWandering));
         this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
 
         this.targetSelector.addGoal(0, new NemesisHurtTargetGoal(this));
-        this.targetSelector.addGoal(1, new GatedGoal(new SummonerHurtByTargetGoal(this), () -> !this.isSedentary()));
-        this.targetSelector.addGoal(2, new GatedGoal(new SummonerHurtTargetGoal(this), () -> !this.isSedentary()));
-        this.targetSelector.addGoal(3, new GatedGoal(new HuntPreyGoal(this, 16.0F), () -> !this.isSedentary()));
     }
 
     /**
@@ -1154,4 +1145,34 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
             this.entityData.set(DATA_PROFESSION_ID, profession.ordinal());
         }
     }
+
+    protected Brain.Provider<AbstractMinion> brainProvider() {
+        return MinionAi.provider();
+    }
+
+    @Override
+    protected Brain<?> makeBrain(Brain.Packed packed) {
+        return MinionAi.makeBrain(this.brainProvider().makeBrain(this, packed));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public Brain<AbstractMinion> getBrain() {
+        return (Brain<AbstractMinion>) super.getBrain();
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("minionBrain");
+        this.getBrain().tick(level, this);
+        profiler.pop();
+        super.customServerAiStep(level);
+    }
+
+    public boolean isMovementControlledByGoal() {
+        return this.goalSelector.getAvailableGoals().stream()
+                .anyMatch(g -> g.isRunning() && g.getFlags().contains(Goal.Flag.MOVE));
+    }
+
 }

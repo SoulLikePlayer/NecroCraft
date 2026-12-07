@@ -6,6 +6,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -14,7 +15,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.ai.goal.FleeSunGoal;
 import net.minecraft.world.entity.ai.goal.RestrictSunGoal;
@@ -31,15 +31,21 @@ import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.Vec3;
 import net.necrocraft.tags.ModEntityTags;
+import net.necrocraft.world.entity.monster.SculkUndead;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiConsumer;
 
-public class Echoing extends AbstractSkeleton implements VibrationSystem {
+public class Echoing extends AbstractSkeleton implements VibrationSystem, SculkUndead {
 
     private static final int TARGET_MEMORY = 100;
     private static final int SEARCH_MEMORY = 300;
+
+    private static final int SONIC_COOLDOWN = 160;
+    private static final int SONIC_CHARGE_TIME = 34;
+    private static final double SONIC_RANGE = 16.0D;
+    private static final float SONIC_DAMAGE = 5.0F;
 
     private final DynamicGameEventListener<@NotNull Listener> dynamicVibrationListener =
             new DynamicGameEventListener<>(new VibrationSystem.Listener(this));
@@ -49,6 +55,9 @@ public class Echoing extends AbstractSkeleton implements VibrationSystem {
     private @Nullable BlockPos lastHeardPos;
     private int lastHeardTick;
     private int targetHeardTick;
+
+    private int sonicChargeTicks;
+    private int lastSonicTick = -SONIC_COOLDOWN;
 
     public Echoing(EntityType<? extends @NotNull AbstractSkeleton> type, Level level) {
         super(type, level);
@@ -98,6 +107,14 @@ public class Echoing extends AbstractSkeleton implements VibrationSystem {
         return true;
     }
 
+    @Override
+    public boolean canBeAffected(@NotNull MobEffectInstance effect) {
+        if (effect.is(MobEffects.DARKNESS) || effect.is(MobEffects.BLINDNESS)) {
+            return false;
+        }
+        return super.canBeAffected(effect);
+    }
+
     private void hear(ServerLevel level, BlockPos pos, @Nullable Entity source, @Nullable Entity projectileOwner) {
         this.lastHeardPos = pos;
         this.lastHeardTick = this.tickCount;
@@ -117,6 +134,17 @@ public class Echoing extends AbstractSkeleton implements VibrationSystem {
     }
 
     @Override
+    public void receiveAlert(ServerLevel level, BlockPos pos, @Nullable LivingEntity target) {
+        this.lastHeardPos = pos;
+        this.lastHeardTick = this.tickCount;
+        if (target != null && this.getTarget() == null
+                && target.isAlive() && !isFriendlyWarden(target) && this.canAttack(target)) {
+            this.setTarget(target);
+            this.targetHeardTick = this.tickCount;
+        }
+    }
+
+    @Override
     public boolean hurtServer(@NotNull ServerLevel level, @NotNull DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && source.getEntity() instanceof LivingEntity attacker && !isFriendlyWarden(attacker)) {
@@ -131,6 +159,7 @@ public class Echoing extends AbstractSkeleton implements VibrationSystem {
         if (this.level() instanceof ServerLevel level) {
             VibrationSystem.Ticker.tick(level, this.vibrationData, this.vibrationUser);
             this.tickHearing(level);
+            this.tickSonicPulse(level);
         }
     }
 
@@ -157,6 +186,57 @@ public class Echoing extends AbstractSkeleton implements VibrationSystem {
                     this.getSoundSource(), 0.6F, 1.2F);
             level.sendParticles(ParticleTypes.SCULK_SOUL,
                     this.getX(), this.getEyeY(), this.getZ(), 3, 0.2D, 0.1D, 0.2D, 0.01D);
+        }
+    }
+
+    private void tickSonicPulse(ServerLevel level) {
+        LivingEntity target = this.getTarget();
+
+        if (this.sonicChargeTicks > 0) {
+            this.getNavigation().stop();
+            if (target != null) {
+                this.getLookControl().setLookAt(target);
+            }
+            if (--this.sonicChargeTicks == 0) {
+                this.lastSonicTick = this.tickCount;
+                if (target != null && target.isAlive()
+                        && this.distanceToSqr(target) <= SONIC_RANGE * SONIC_RANGE) {
+                    this.fireSonicPulse(level, target);
+                }
+            }
+            return;
+        }
+
+        if (target == null
+                || this.tickCount - this.lastSonicTick < SONIC_COOLDOWN
+                || this.hasLineOfSight(target)
+                || this.distanceToSqr(target) > SONIC_RANGE * SONIC_RANGE) {
+            return;
+        }
+
+        this.sonicChargeTicks = SONIC_CHARGE_TIME;
+        level.playSound(null, this.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE,
+                this.getSoundSource(), 1.5F, 1.3F);
+    }
+
+    private void fireSonicPulse(ServerLevel level, LivingEntity target) {
+        Vec3 start = this.getEyePosition();
+        Vec3 delta = target.getEyePosition().subtract(start);
+        Vec3 dir = delta.normalize();
+        int steps = Mth.floor(delta.length()) + 3;
+
+        for (int i = 1; i < steps; i++) {
+            Vec3 p = start.add(dir.scale(i));
+            level.sendParticles(ParticleTypes.SONIC_BOOM, p.x, p.y, p.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
+        level.playSound(null, this.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM,
+                this.getSoundSource(), 2.0F, 1.4F);
+
+        if (target.hurtServer(level, level.damageSources().sonicBoom(this), SONIC_DAMAGE)) {
+            double resist = 1.0D - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+            double horizontal = 1.0D * resist;
+            double vertical = 0.3D * resist;
+            target.push(dir.x * horizontal, dir.y * vertical, dir.z * horizontal);
         }
     }
 
@@ -194,12 +274,12 @@ public class Echoing extends AbstractSkeleton implements VibrationSystem {
         }
     }
 
+    @Override
     protected @NotNull AbstractArrow getArrow(@NotNull ItemStack projectile, float power, @Nullable ItemStack firingWeapon) {
         AbstractArrow arrow = super.getArrow(projectile, power, firingWeapon);
         if (arrow instanceof Arrow arrow2) {
             arrow2.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 600));
         }
-
         return arrow;
     }
 
@@ -211,26 +291,32 @@ public class Echoing extends AbstractSkeleton implements VibrationSystem {
                 .add(Attributes.FOLLOW_RANGE, 24.0D);
     }
 
+    @Override
     protected SoundEvent getAmbientSound() {
         return SoundEvents.SKELETON_AMBIENT;
     }
 
+    @Override
     protected @NotNull SoundEvent getHurtSound(@NotNull DamageSource source) {
         return SoundEvents.SKELETON_HURT;
     }
 
+    @Override
     protected @NotNull SoundEvent getDeathSound() {
         return SoundEvents.SKELETON_DEATH;
     }
 
+    @Override
     protected @NotNull SoundEvent getStepSound() {
         return SoundEvents.SKELETON_STEP;
     }
 
+    @Override
     protected int getHardAttackInterval() {
         return 50;
     }
 
+    @Override
     protected int getAttackInterval() {
         return 70;
     }

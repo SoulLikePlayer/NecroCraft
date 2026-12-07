@@ -6,6 +6,8 @@ import net.necrocraft.command.NecroCraftCommands;
 import net.necrocraft.core.loot.ModLootModifier;
 import net.necrocraft.world.effect.ModMobEffects;
 import net.necrocraft.world.entity.ModEntity;
+import net.necrocraft.world.entity.ai.brain.ModMemoryModules;
+import net.necrocraft.world.entity.ai.brain.ModSensorTypes;
 import net.necrocraft.world.entity.minion.registry.MinionEvolutionBootstrap;
 import net.necrocraft.world.inventory.ModMenuTypes;
 import net.necrocraft.world.item.ModDataComponents;
@@ -41,6 +43,8 @@ public class NecroCraft {
         ModLootModifier.LOOT_MODIFIERS.register(modEventBus);
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModParticles.PARTICLE_TYPE.register(modEventBus);
+        ModMemoryModules.MEMORY_MODULES.register(modEventBus);
+        ModSensorTypes.SENSOR_TYPES.register(modEventBus);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 
