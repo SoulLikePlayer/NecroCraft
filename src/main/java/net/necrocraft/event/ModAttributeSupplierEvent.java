@@ -12,6 +12,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.entity.monster.phantom.Mirage;
 import net.necrocraft.world.entity.monster.skeleton.Echoing;
+import net.necrocraft.world.entity.monster.zombie.Shrieker;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -39,6 +40,7 @@ public class ModAttributeSupplierEvent {
     @SubscribeEvent
     public static void createDefaultAttributes(EntityAttributeCreationEvent event){
         event.put(ECHOING.get(), Echoing.createAttributes().build());
+        event.put(SHRIEKER.get(), Shrieker.createAttributes().build());
 
         event.put(ZOMBIE_MINION.get(), Zombie.createAttributes().build());
 

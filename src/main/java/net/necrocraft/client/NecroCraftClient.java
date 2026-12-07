@@ -7,6 +7,7 @@ import net.necrocraft.client.gui.SoulGaugeOverlay;
 import net.necrocraft.client.gui.screens.inventory.CarvingScreen;
 import net.necrocraft.client.gui.screens.inventory.MinionInventoryScreen;
 import net.necrocraft.client.model.minion.FarmerHatModel;
+import net.necrocraft.client.model.monster.zombie.ShriekerModel;
 import net.necrocraft.client.particles.NemesisSoulParticle;
 import net.necrocraft.client.renderer.entity.*;
 import net.necrocraft.client.renderer.entity.state.SkeletonMinionRenderState;
@@ -56,6 +57,8 @@ public class NecroCraftClient {
         event.registerEntityRenderer(ECHOING_MINION.get(), EchoingMinionRenderer::new);
 
         event.registerEntityRenderer(ECHOING.get(), EchoingRenderer::new);
+        event.registerEntityRenderer(SHRIEKER.get(), ShriekerRenderer::new);
+
         event.registerEntityRenderer(MIRAGE.get(), MirageRenderer::new);
 
         event.registerEntityRenderer(LICH_CRYSTAL.get(), LichCrystalRenderer::new);
@@ -64,6 +67,9 @@ public class NecroCraftClient {
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(FarmerHatModel.LAYER, FarmerHatModel::createLayer);
+
+        event.registerLayerDefinition(ShriekerModel.LAYER, ShriekerModel::createBodyLayer);
+        event.registerLayerDefinition(ShriekerModel.BABY_LAYER, ShriekerModel::createBabyBodyLayer);
     }
 
     @SubscribeEvent

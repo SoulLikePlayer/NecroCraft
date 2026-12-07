@@ -14,6 +14,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.ai.goal.FleeSunGoal;
 import net.minecraft.world.entity.ai.goal.RestrictSunGoal;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
@@ -28,6 +30,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.Vec3;
+import net.necrocraft.tags.ModEntityTags;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
@@ -78,13 +81,30 @@ public class Echoing extends AbstractSkeleton implements VibrationSystem {
         }
     }
 
+    private static boolean isFriendlyWarden(@Nullable Entity entity) {
+        if (entity == null) {
+            return false;
+        }
+        if (entity.is(ModEntityTags.FRIENDLY_WARDEN)) {
+            return true;
+        }
+        return entity instanceof Projectile projectile
+                && projectile.getOwner() != null
+                && projectile.getOwner().is(ModEntityTags.FRIENDLY_WARDEN);
+    }
+
+    @Override
+    public boolean dampensVibrations() {
+        return true;
+    }
+
     private void hear(ServerLevel level, BlockPos pos, @Nullable Entity source, @Nullable Entity projectileOwner) {
         this.lastHeardPos = pos;
         this.lastHeardTick = this.tickCount;
 
         Entity culprit = projectileOwner != null ? projectileOwner : source;
         if (culprit instanceof LivingEntity living
-                && !(living instanceof Echoing)
+                && !isFriendlyWarden(living)
                 && living.isAlive()
                 && this.canAttack(living)) {
             if (this.getTarget() != living) {
@@ -99,7 +119,7 @@ public class Echoing extends AbstractSkeleton implements VibrationSystem {
     @Override
     public boolean hurtServer(@NotNull ServerLevel level, @NotNull DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
-        if (hurt && source.getEntity() instanceof LivingEntity attacker && !(attacker instanceof Echoing)) {
+        if (hurt && source.getEntity() instanceof LivingEntity attacker && !isFriendlyWarden(attacker)) {
             this.hear(level, attacker.blockPosition(), attacker, null);
         }
         return hurt;
@@ -160,8 +180,7 @@ public class Echoing extends AbstractSkeleton implements VibrationSystem {
             if (Echoing.this.isNoAi() || Echoing.this.isDeadOrDying()) {
                 return false;
             }
-            Entity source = context.sourceEntity();
-            if (source instanceof Echoing) {
+            if (isFriendlyWarden(context.sourceEntity())) {
                 return false;
             }
             return level.getWorldBorder().isWithinBounds(pos);
@@ -214,5 +233,13 @@ public class Echoing extends AbstractSkeleton implements VibrationSystem {
 
     protected int getAttackInterval() {
         return 70;
+    }
+
+    @Override
+    public boolean canAttack(@NotNull LivingEntity target) {
+        if (target.is(ModEntityTags.FRIENDLY_WARDEN)) {
+            return false;
+        }
+        return super.canAttack(target);
     }
 }

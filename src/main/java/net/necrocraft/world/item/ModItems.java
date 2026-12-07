@@ -205,7 +205,7 @@ public class ModItems{
             registerBonus("stray_cape_bonus_item", StrayCapeBonusItem::new, Rarity.UNCOMMON);
 
     public static final DeferredItem<@NotNull AbstractBonusItem> FROSTY_BONE_BONUS_ITEM =
-            registerBonus("frosty_bone_bonus_item", FrostyBoneBonusItem::new, Rarity.UNCOMMON);
+            registerBonus("frosty_bone_bonus_item", FrostyBoneBonusItem::new);
 
     public static final DeferredItem<@NotNull AbstractBonusItem> CRACKED_HUSK_JAW_BONUS_ITEM =
             registerBonus("cracked_husk_jaw_bonus_item", CrackedHuskJawBonusItem::new, Rarity.UNCOMMON);
@@ -214,21 +214,18 @@ public class ModItems{
             "poisoned_bone_bonus_item",
             PoisonedBoneBonusItem::new,
             properties -> properties
-                    .rarity(Rarity.UNCOMMON)
     );
 
     public static final DeferredItem<@NotNull AbstractBonusItem> ECHOING_BONE_BONUS_ITEM = registerBonus(
             "echoing_bone_bonus_item",
             EchoingBoneBonusItem::new,
             properties -> properties
-                    .rarity(Rarity.UNCOMMON)
     );
 
     public static final DeferredItem<@NotNull AbstractBonusItem> WITHERED_BONE_BONUS_ITEM = registerBonus(
             "withered_bone_bonus_item",
             WitheredBoneBonusItem::new,
             properties -> properties
-                    .rarity(Rarity.UNCOMMON)
     );
 
     public static final DeferredItem<@NotNull AbstractBonusItem> DEHYDRATED_ROTTEN_FLESH_BONUS_ITEM = registerBonus(
@@ -243,7 +240,6 @@ public class ModItems{
             "parched_bone_bonus_item",
             ParchedBoneBonusItem::new,
             properties -> properties
-                    .rarity(Rarity.UNCOMMON)
     );
 
     public static final DeferredItem<@NotNull AbstractBonusItem> MIRAGE_MEMBRANE_BONUS_ITEM = registerBonus(

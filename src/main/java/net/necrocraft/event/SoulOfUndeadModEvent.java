@@ -21,6 +21,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.necrocraft.core.ModAttachments;
 import net.necrocraft.core.NecroCraft;
+import net.necrocraft.tags.ModEntityTags;
 import net.necrocraft.util.AdvancementUtil;
 import net.necrocraft.world.effect.ModMobEffects;
 import net.necrocraft.world.entity.minion.AbstractMinion;
@@ -54,6 +55,9 @@ public class SoulOfUndeadModEvent {
         LivingEntity attacker = event.getEntity();
         LivingEntity newTarget = event.getNewAboutToBeSetTarget();
         if (!(newTarget instanceof Player player)) return;
+
+        if (attacker.is(ModEntityTags.SOUL_OF_UNDEAD_NO_EFFECT)) return;
+
         if (attacker.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD)) {
             if (attacker instanceof WitherBoss) return;
             if (attacker instanceof AbstractMinion) return;
