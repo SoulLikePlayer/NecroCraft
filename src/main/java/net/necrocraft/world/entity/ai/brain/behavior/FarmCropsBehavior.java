@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.necrocraft.world.entity.ai.goal.farmer.FarmingUtil;
+import net.necrocraft.util.FarmingUtil;
 import net.necrocraft.world.entity.minion.AbstractMinion;
 
 /**

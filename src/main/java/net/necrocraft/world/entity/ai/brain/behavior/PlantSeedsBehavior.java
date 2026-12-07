@@ -6,7 +6,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.necrocraft.world.entity.ai.goal.farmer.FarmingUtil;
+import net.necrocraft.util.FarmingUtil;
 import net.necrocraft.world.entity.minion.AbstractMinion;
 
 import java.util.Map;
