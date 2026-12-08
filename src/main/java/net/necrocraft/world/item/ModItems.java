@@ -78,6 +78,12 @@ public class ModItems{
             properties -> properties.food(ModFoods.NECROTIC_APPLE, ModConsumables.NECROTIC_APPLE)
     );
 
+    public static final DeferredItem<@NotNull Item> SCULKED_ROTTEN_FLESH = register(
+            "sculked_rotten_flesh",
+            Item::new,
+            properties -> properties.food(ModFoods.SCULKED_ROTTEN_FLESH, ModConsumables.SCULKED_ROTTEN_FLESH)
+    );
+
     public static final DeferredItem<@NotNull Item> BONE_SWORD = register(
             "bone_sword",
             BoneEquipment::new,

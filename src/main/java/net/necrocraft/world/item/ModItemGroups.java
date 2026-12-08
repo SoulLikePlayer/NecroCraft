@@ -36,6 +36,9 @@ public class ModItemGroups {
 
                     ModItems.POISONED_BONE_BONUS_ITEM,
 
+                    ModItems.ECHOING_BONE_BONUS_ITEM,
+                    ModItems.SCULKED_ROTTEN_FLESH,
+
                     ModItems.WITHERED_BONE_BONUS_ITEM,
 
                     ModItems.NETHERIFIED_BONE_BONUS_ITEM,
@@ -86,11 +89,6 @@ public class ModItemGroups {
                     ModItems.AUTO_PLANTER_BONUS_ITEM,
                     ModItems.AUTO_TILLER_BONUS_ITEM,
 
-                    ModItems.MUMMY_WRAPPING_BONUS_ITEM,
-
-                    ModItems.DEHYDRATED_ROTTEN_FLESH_BONUS_ITEM,
-                    ModItems.CRACKED_HUSK_JAW_BONUS_ITEM,
-
                     ModItems.TRIDENT_SHARD_BONUS_ITEM,
                     ModItems.ZOMBIE_NAUTILUS_SHELL_BONUS_ITEM,
 
@@ -98,9 +96,16 @@ public class ModItemGroups {
                     ModItems.FROSTY_BONE_BONUS_ITEM,
 
                     ModItems.POISONED_BONE_BONUS_ITEM,
+
                     ModItems.WITHERED_BONE_BONUS_ITEM,
+
                     ModItems.ECHOING_BONE_BONUS_ITEM,
-                    ModItems.PARCHED_BONE_BONUS_ITEM
+                    ModItems.SCULKED_ROTTEN_FLESH,
+
+                    ModItems.PARCHED_BONE_BONUS_ITEM,
+                    ModItems.MUMMY_WRAPPING_BONUS_ITEM,
+                    ModItems.DEHYDRATED_ROTTEN_FLESH_BONUS_ITEM,
+                    ModItems.CRACKED_HUSK_JAW_BONUS_ITEM
             )
     );
 
