@@ -122,7 +122,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
     private boolean isWandering;
 
     /**
-     * Position of the container currently visually opened by this minion, if any (see {@link StoreItemsInContainerGoal}).
+     * Position of the container currently visually opened by this minion, if any (see {@link net.necrocraft.world.entity.ai.brain.behavior.StoreItemsInContainerBehavior}).
      */
     private @Nullable BlockPos openedChestPos;
 
@@ -165,16 +165,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
      * {@link #isSedentary() sedentary}:
      * <ul>
      *     <li>Melee attack, following the owner, and combat-assist targeting
-     *     are disabled while sedentary. Following the owner is also disabled
-     *     while the minion is {@link #getNemesis() corrupted} or while it is
-     *     {@link #getWandering() wandering} — wandering only cuts the leash
-     *     to the owner (no following, no teleporting back) and adds a
-     *     villager-like random stroll; combat, hunting and farming continue
-     *     as normal.</li>
-     *     <li>Auto-planting and auto-tilling require the corresponding bonus
-     *     (see {@link #canAutoPlant()}, {@link #canAutoTill()}).</li>
-     *     <li>Crop farming and storing items in containers run unconditionally
-     *     (their own {@code canUse()} checks handle relevance).</li>
+     *     are disabled while sedentary.</li>
      * </ul>
      */
     @Override
@@ -191,11 +182,8 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
                 new MinionSpearUseGoal<>(this, 1.0F, 1.0F, 10.0F, 2.0F),
                 () -> !this.isSedentary() && this.isHoldingWeapon().equals(WeaponType.SPEAR)));
 
-        this.goalSelector.addGoal(5, new StoreItemsInContainerGoal(this, 1.0D));
         this.goalSelector.addGoal(8, new GatedGoal(new WaterAvoidingRandomStrollGoal(this, 0.6D), this::getWandering));
         this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
-
-        this.targetSelector.addGoal(0, new NemesisHurtTargetGoal(this));
     }
 
     /**

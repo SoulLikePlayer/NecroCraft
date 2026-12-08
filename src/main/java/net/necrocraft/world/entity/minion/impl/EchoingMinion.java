@@ -87,7 +87,7 @@ public class EchoingMinion extends SkeletonMinion implements VibrationSystem {
      * @return {@code true} if this minion is currently allowed to react to noises:
      * it needs an owner, must not be sedentary and must not be corrupted
      */
-    private boolean canListen() {
+    public boolean canListen() {
         return this.getOwner() != null && !this.isSedentary() && !this.getNemesis();
     }
 

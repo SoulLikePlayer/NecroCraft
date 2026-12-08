@@ -4,9 +4,11 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.schedule.Activity;
 import net.necrocraft.world.entity.ai.brain.behavior.*;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.impl.EchoingMinion;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
@@ -45,14 +47,24 @@ public final class MinionAi {
                                 Pair.of(1, new NemesisTargetBehavior()),
                                 Pair.of(2, new AssistOwnerBehavior()),
                                 Pair.of(3, new HuntPreyBehavior()))),
-                ActivityData.create(
-                        Activity.IDLE,
-                        ImmutableList.of(
-                                Pair.of(0, new StoreItemsInContainerBehavior(STORE_SPEED)),
-                                Pair.of(1, new FarmCropsBehavior(WORK_SPEED, WORK_RADIUS)),
-                                Pair.of(2, new PlantSeedsBehavior(WORK_SPEED, WORK_RADIUS)),
-                                Pair.of(3, new TillFarmlandBehavior(WORK_SPEED, WORK_RADIUS)),
-                                Pair.of(4, new FollowOwnerBehavior(FOLLOW_SPEED, FOLLOW_START_DISTANCE, FOLLOW_STOP_DISTANCE)))));
+                ActivityData.create(Activity.IDLE, idleBehaviors(minion)));
+    }
+    
+    private static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super AbstractMinion>>> idleBehaviors(AbstractMinion minion) {
+        ImmutableList.Builder<Pair<Integer, ? extends BehaviorControl<? super AbstractMinion>>> idle = ImmutableList.builder();
+        int priority = 0;
+
+        if (minion instanceof EchoingMinion) {
+            idle.add(Pair.of(priority++, new InvestigateHeardPositionBehavior()));
+        }
+
+        idle.add(Pair.of(priority++, new StoreItemsInContainerBehavior(STORE_SPEED)));
+        idle.add(Pair.of(priority++, new FarmCropsBehavior(WORK_SPEED, WORK_RADIUS)));
+        idle.add(Pair.of(priority++, new PlantSeedsBehavior(WORK_SPEED, WORK_RADIUS)));
+        idle.add(Pair.of(priority++, new TillFarmlandBehavior(WORK_SPEED, WORK_RADIUS)));
+        idle.add(Pair.of(priority, new FollowOwnerBehavior(FOLLOW_SPEED, FOLLOW_START_DISTANCE, FOLLOW_STOP_DISTANCE)));
+
+        return idle.build();
     }
 
     public static Brain<AbstractMinion> makeBrain(Brain<AbstractMinion> brain) {

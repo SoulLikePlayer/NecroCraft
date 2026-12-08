@@ -1,5 +1,6 @@
 package net.necrocraft.world.entity.ai.brain;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,6 +31,12 @@ public final class ModMemoryModules {
 
     public static final DeferredHolder<@NotNull MemoryModuleType<?>, @NotNull MemoryModuleType<Unit>> WORKING =
             MEMORY_MODULES.register("working", () -> new MemoryModuleType<>(Optional.empty()));
+
+    public static final DeferredHolder<@NotNull MemoryModuleType<?>, @NotNull MemoryModuleType<BlockPos>> HEARD_POSITION =
+            MEMORY_MODULES.register("heard_position", () -> new MemoryModuleType<>(Optional.empty()));
+
+    public static final DeferredHolder<@NotNull MemoryModuleType<?>, @NotNull MemoryModuleType<Unit>> INVESTIGATING =
+            MEMORY_MODULES.register("investigating", () -> new MemoryModuleType<>(Optional.empty()));
 
     private ModMemoryModules() {}
 }

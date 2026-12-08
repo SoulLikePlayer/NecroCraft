@@ -20,6 +20,10 @@ import java.util.Map;
  * <p>
  * Yields while a goal holding the MOVE flag is running, which preserves the old
  * priority-7 semantics (farming, storing, melee/bow/spear all pre-empted following).
+ * <p>
+ * Also yields while {@link ModMemoryModules#INVESTIGATING} is set (the Echoing minion walking
+ * to a heard noise, see {@link InvestigateHeardPositionBehavior}), and does not cancel the
+ * navigation when it stops in that case.
  */
 public class FollowOwnerBehavior extends Behavior<@NotNull AbstractMinion> {
     private static final int MAX_RUN_TICKS = 1200;
@@ -46,7 +50,8 @@ public class FollowOwnerBehavior extends Behavior<@NotNull AbstractMinion> {
                 && !minion.getWandering()
                 && !minion.unableToMoveToOwner()
                 && !minion.isMovementControlledByGoal()
-                && !minion.getBrain().hasMemoryValue(ModMemoryModules.WORKING.get());
+                && !minion.getBrain().hasMemoryValue(ModMemoryModules.WORKING.get())
+                && !minion.getBrain().hasMemoryValue(ModMemoryModules.INVESTIGATING.get());
     }
 
     @Override
@@ -93,7 +98,8 @@ public class FollowOwnerBehavior extends Behavior<@NotNull AbstractMinion> {
     @Override
     protected void stop(ServerLevel level, AbstractMinion minion, long gameTime) {
         minion.setPathfindingMalus(PathType.WATER, this.oldWaterCost);
-        if (!minion.isMovementControlledByGoal()) {
+        if (!minion.isMovementControlledByGoal()
+                && !minion.getBrain().hasMemoryValue(ModMemoryModules.INVESTIGATING.get())) {
             minion.getNavigation().stop();
         }
     }
