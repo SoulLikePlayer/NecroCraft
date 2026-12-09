@@ -161,6 +161,13 @@ public class ModItems{
                     .spawnEgg(ModEntity.ECHOING.get())
     );
 
+    public static final DeferredItem<@NotNull Item> SHRIEKER_SPAWN_EGG = register(
+            "shrieker_spawn_egg",
+            SpawnEggItem::new,
+            properties -> properties
+                    .spawnEgg(ModEntity.SHRIEKER.get())
+    );
+
     public static final DeferredItem<@NotNull Item> MIRAGE_SPAWN_EGG = register(
             "mirage_spawn_egg",
             SpawnEggItem::new,
