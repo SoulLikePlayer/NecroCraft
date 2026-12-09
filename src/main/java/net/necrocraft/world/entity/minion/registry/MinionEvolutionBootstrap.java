@@ -24,6 +24,8 @@ public final class MinionEvolutionBootstrap {
                 new MinionEvolution(EntityTypes.DROWNED, ModItems.NECROTIC_POWDER.get(), 20, 5));
         MinionEvolutions.register(EntityTypes.ZOMBIE,
                 new MinionEvolution(EntityTypes.HUSK, ModItems.NECROTIC_POWDER.get(), 20, 5));
+        MinionEvolutions.register(EntityTypes.ZOMBIE,
+                new MinionEvolution(ModEntity.SHRIEKER.get(), ModItems.NECROTIC_POWDER.get(), 20, 5));
 
         MinionEvolutions.register(EntityTypes.HUSK,
                 new MinionEvolution(ModEntity.ARIDIFIED_MINION.get(), ModItems.NECROTIC_POWDER.get(), 45, 15));

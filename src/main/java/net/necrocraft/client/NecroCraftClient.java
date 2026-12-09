@@ -42,7 +42,6 @@ public class NecroCraftClient {
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event){
         event.registerEntityRenderer(ZOMBIE_MINION.get(), ZombieMinionRenderer::new);
-
         event.registerEntityRenderer(DROWNED_MINION.get(), DrownedMinionRenderer::new);
         event.registerEntityRenderer(ABYSSAL_DROWNED_MINION.get(), AbyssalDrownedRenderer::new);
         event.registerEntityRenderer(STRAY_MINION.get(), StrayMinionRenderer::new);
@@ -55,6 +54,7 @@ public class NecroCraftClient {
         event.registerEntityRenderer(IGNITED_MINION.get(), IgnitedMinionRenderer::new);
         event.registerEntityRenderer(SKELETON_MINION.get(), SkeletonMinionRenderer::new);
         event.registerEntityRenderer(ECHOING_MINION.get(), EchoingMinionRenderer::new);
+        event.registerEntityRenderer(SHRIEKER_MINION.get(), ShriekerMinionRenderer::new);
 
         event.registerEntityRenderer(ECHOING.get(), EchoingRenderer::new);
         event.registerEntityRenderer(SHRIEKER.get(), ShriekerRenderer::new);

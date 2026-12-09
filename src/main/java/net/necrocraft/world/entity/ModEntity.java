@@ -119,6 +119,12 @@ public class  ModEntity {
             MobCategory.MISC
     );
 
+    public static final Supplier<EntityType<@NotNull ShriekerMinion>> SHRIEKER_MINION = ENTITY_TYPES.registerEntityType(
+            "shrieker_minions",
+            ShriekerMinion::new,
+            MobCategory.MISC
+    );
+
     public static final Supplier<EntityType<@NotNull Echoing>> ECHOING = ENTITY_TYPES.registerEntityType(
             "echoing",
             Echoing::new,

@@ -44,6 +44,8 @@ public class ModAttributeSupplierEvent {
 
         event.put(ZOMBIE_MINION.get(), Zombie.createAttributes().build());
 
+        event.put(SHRIEKER_MINION.get(), Shrieker.createAttributes().build());
+
         event.put(SKELETON_MINION.get(), Skeleton.createAttributes().build());
 
         event.put(ECHOING_MINION.get(), Echoing.createAttributes().build());
