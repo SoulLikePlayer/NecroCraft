@@ -269,6 +269,15 @@ public class ModItems{
     public static final DeferredItem<@NotNull AbstractBonusItem> TRIAL_VAULT_BONUS_ITEM =
             registerBonus("trial_vault_bonus_item", TrialVaultBonusItem::new, Rarity.RARE);
 
+    public static final DeferredItem<@NotNull AbstractBonusItem> ALCHEMIST_BRAIN_BONUS_ITEM =
+            registerBonus("alchemist_bonus_item", AlchemistBrainBonusItem::new);
+
+    public static final DeferredItem<@NotNull AbstractBonusItem> SEED_SCAVENGER_BONUS_ITEM =
+            registerBonus("seed_scavenger_bonus_item", SeedScavengerBonusItem::new);
+
+    public static final DeferredItem<@NotNull AbstractBonusItem> BONE_PALM_BONUS_ITEM =
+            registerBonus("bone_palm_bonus_item", BonePalmBonusItem::new);
+
     public static final DeferredItem<@NotNull Item> LICH_CRYSTAL =
             register("lich_crystal", LichCrystalItem::new);
 

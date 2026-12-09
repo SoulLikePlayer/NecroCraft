@@ -1,5 +1,6 @@
 package net.necrocraft.client.model.minion;
 
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -14,7 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.necrocraft.core.NecroCraft;
 
-public class FarmerHatModel<S extends HumanoidRenderState> extends HumanoidModel<S> {
+public class FarmerHatModel<S extends HumanoidRenderState> extends EntityModel<S> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
             Identifier.fromNamespaceAndPath(NecroCraft.MODID, "farmer_hat"), "main");
 
@@ -28,17 +29,7 @@ public class FarmerHatModel<S extends HumanoidRenderState> extends HumanoidModel
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO);
-
-        head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
-
-        root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.ZERO);
-        root.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.ZERO);
-        root.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.ZERO);
-        root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.ZERO);
-        root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.ZERO);
-
-        PartDefinition crown = head.addOrReplaceChild("crown",
+        PartDefinition crown = root.addOrReplaceChild("crown",
                 CubeListBuilder.create()
                         .texOffs(32, 0)
                         .addBox(-4.0F, -10.0F, -4.0F, 8.0F, 10.0F, 8.0F, new CubeDeformation(0.51F)),

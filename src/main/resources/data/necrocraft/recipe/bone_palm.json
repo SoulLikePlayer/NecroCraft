@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BKB",
+    " M "
+  ],
+  "key": {
+    "B": "minecraft:bone",
+    "K": "minecraft:bone_block",
+    "M": "minecraft:bone_meal"
+  },
+  "result": {
+    "id": "necrocraft:bone_palm_bonus_item",
+    "count": 1
+  }
+}

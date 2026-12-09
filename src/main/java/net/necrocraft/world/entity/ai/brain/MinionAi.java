@@ -7,6 +7,8 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.schedule.Activity;
 import net.necrocraft.world.entity.ai.brain.behavior.*;
+import net.necrocraft.world.entity.ai.brain.behavior.farmer.*;
+import net.necrocraft.world.entity.ai.brain.behavior.hunter.HuntPreyBehavior;
 import net.necrocraft.world.entity.minion.AbstractMinion;
 import net.necrocraft.world.entity.minion.impl.EchoingMinion;
 import org.jetbrains.annotations.NotNull;
@@ -23,12 +25,15 @@ public final class MinionAi {
     private static final double WORK_SPEED = 1.0D;
     private static final int WORK_RADIUS = 6;
     private static final double STORE_SPEED = 1.0D;
+    private static final int SEED_SEARCH_RADIUS = 8;
+
+    private static final JobStoragePolicy STORAGE_POLICY = MinionJobs.storagePolicy(WORK_RADIUS);
 
     private static Brain.@Nullable Provider<@NotNull AbstractMinion> provider;
 
     private MinionAi() {}
 
-    public static Brain.Provider<AbstractMinion> provider() {
+    public static Brain.Provider<@NotNull AbstractMinion> provider() {
         if (provider == null) {
             provider = Brain.provider(
                     List.of(ModSensorTypes.OWNER_COMBAT.get(),
@@ -49,7 +54,7 @@ public final class MinionAi {
                                 Pair.of(3, new HuntPreyBehavior()))),
                 ActivityData.create(Activity.IDLE, idleBehaviors(minion)));
     }
-    
+
     private static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super AbstractMinion>>> idleBehaviors(AbstractMinion minion) {
         ImmutableList.Builder<Pair<Integer, ? extends BehaviorControl<? super AbstractMinion>>> idle = ImmutableList.builder();
         int priority = 0;
@@ -58,9 +63,12 @@ public final class MinionAi {
             idle.add(Pair.of(priority++, new InvestigateHeardPositionBehavior()));
         }
 
-        idle.add(Pair.of(priority++, new StoreItemsInContainerBehavior(STORE_SPEED)));
+        idle.add(Pair.of(priority++, new StoreItemsInContainerBehavior(STORE_SPEED, STORAGE_POLICY)));
         idle.add(Pair.of(priority++, new FarmCropsBehavior(WORK_SPEED, WORK_RADIUS)));
+        idle.add(Pair.of(priority++, new FetchSeedsFromChestBehavior(WORK_SPEED, SEED_SEARCH_RADIUS, WORK_RADIUS)));
         idle.add(Pair.of(priority++, new PlantSeedsBehavior(WORK_SPEED, WORK_RADIUS)));
+        idle.add(Pair.of(priority++, new FetchBoneMealFromChestBehavior(WORK_SPEED, SEED_SEARCH_RADIUS, WORK_RADIUS)));
+        idle.add(Pair.of(priority++, new FertilizeCropsBehavior(WORK_SPEED, WORK_RADIUS)));
         idle.add(Pair.of(priority++, new TillFarmlandBehavior(WORK_SPEED, WORK_RADIUS)));
         idle.add(Pair.of(priority, new FollowOwnerBehavior(FOLLOW_SPEED, FOLLOW_START_DISTANCE, FOLLOW_STOP_DISTANCE)));
 

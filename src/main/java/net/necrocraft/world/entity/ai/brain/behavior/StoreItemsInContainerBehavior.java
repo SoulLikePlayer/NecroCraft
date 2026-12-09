@@ -24,11 +24,17 @@ import net.necrocraft.world.item.bonus.impl.StorageBonusItem;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * Brain port of the former {@code StoreItemsInContainerGoal}: a minion carrying a
- * {@link StorageBonusItem} walks its inventory to the nearest chest, barrel or
- * ender chest and deposits it there, with open/close sound and visual state.
+ * {@link StorageBonusItem} walks to the nearest chest, barrel or ender chest and
+ * deposits the items its jobs don't need, with open/close sound and visual state.
+ * <p>
+ * What may be deposited is decided by a {@link JobStoragePolicy} (one per job,
+ * aggregated by {@link CompositeStoragePolicy}): e.g. a farmer keeps its hoe, its
+ * bone meal and its seeds while there is something to plant. The filter is
+ * evaluated once per decision (start, and again on arrival), never per item scan.
  * <p>
  * Marks itself with {@link ModMemoryModules#WORKING} while running so that other
  * work behaviors (farming...) don't fight over the navigation, and never runs
@@ -44,18 +50,33 @@ public class StoreItemsInContainerBehavior extends Behavior<AbstractMinion> {
 
     private static final int MAX_DURATION = 1200;
 
+    /** Policy used when no job restricts what can be stored: everything goes. */
+    private static final JobStoragePolicy DEPOSIT_ALL = new JobStoragePolicy() {
+        @Override
+        public Predicate<ItemStack> depositFilter(ServerLevel level, AbstractMinion minion) {
+            return stack -> true;
+        }
+    };
+
     private final double speedModifier;
+    private final JobStoragePolicy policy;
 
     private @Nullable BlockPos targetContainerPos;
+    private Predicate<ItemStack> depositFilter = stack -> true;
     private int searchCooldown;
     private int openDelayTicks = -1;
     private boolean containerVisuallyOpened = false;
 
     public StoreItemsInContainerBehavior(double speedModifier) {
+        this(speedModifier, DEPOSIT_ALL);
+    }
+
+    public StoreItemsInContainerBehavior(double speedModifier, JobStoragePolicy policy) {
         super(Map.of(
                 ModMemoryModules.WORKING.get(), MemoryStatus.VALUE_ABSENT,
                 MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT), MAX_DURATION);
         this.speedModifier = speedModifier;
+        this.policy = policy;
     }
 
     @Override
@@ -68,6 +89,12 @@ public class StoreItemsInContainerBehavior extends Behavior<AbstractMinion> {
         }
         this.searchCooldown = SEARCH_COOLDOWN;
 
+        // One policy evaluation per cooldown cycle (it may scan the terrain).
+        this.depositFilter = this.policy.depositFilter(level, minion);
+        if (!hasDepositable(minion)) {
+            return false;
+        }
+
         this.targetContainerPos = findNearestContainer(minion);
         return this.targetContainerPos != null;
     }
@@ -75,7 +102,7 @@ public class StoreItemsInContainerBehavior extends Behavior<AbstractMinion> {
     @Override
     protected boolean canStillUse(ServerLevel level, AbstractMinion minion, long gameTime) {
         return this.targetContainerPos != null
-                && !minion.isEmpty()
+                && hasDepositable(minion)
                 && !minion.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)
                 && hasStorageBonus(minion)
                 && isValidContainer(level, this.targetContainerPos);
@@ -208,17 +235,42 @@ public class StoreItemsInContainerBehavior extends Behavior<AbstractMinion> {
         this.containerVisuallyOpened = open;
     }
 
+    /**
+     * Whether at least one stack in the minion's inventory may be deposited
+     * according to the filter computed by the policy.
+     */
+    private boolean hasDepositable(AbstractMinion minion) {
+        for (int slot = 0; slot < minion.getContainerSize(); slot++) {
+            ItemStack stack = minion.getItem(slot);
+            if (!stack.isEmpty() && this.depositFilter.test(stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void depositInventory(ServerLevel level, AbstractMinion minion, BlockPos pos) {
         if (!(level.getBlockEntity(pos) instanceof Container container)) {
             return;
         }
 
+        // The situation may have changed while walking (new work appeared, seeds picked up...).
+        this.depositFilter = this.policy.depositFilter(level, minion);
+        long now = level.getGameTime();
+
         for (int slot = 0; slot < minion.getContainerSize(); slot++) {
             ItemStack stack = minion.getItem(slot);
-            if (stack.isEmpty()) {
+            if (stack.isEmpty() || !this.depositFilter.test(stack)) {
                 continue;
             }
-            minion.setItem(slot, insertIntoContainer(container, stack));
+
+            ItemStack before = stack.copy();
+            ItemStack rest = insertIntoContainer(container, stack);
+            minion.setItem(slot, rest);
+
+            if (rest.getCount() < before.getCount()) {
+                this.policy.onDeposited(minion, pos, before, now);
+            }
         }
     }
 

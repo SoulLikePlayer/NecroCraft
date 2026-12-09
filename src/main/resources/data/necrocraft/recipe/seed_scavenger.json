@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:seeds",
+    "necrocraft:necrotic_powder"
+  ],
+  "result": {
+    "id": "necrocraft:seed_scavenger_bonus_item",
+    "count": 1
+  }
+}

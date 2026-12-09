@@ -21,4 +21,7 @@ public class ModLootModifier {
 
     public static final Supplier<MapCodec<TrialVaultLootModifier>> TRIAL_VAULT_MODIFIER =
             LOOT_MODIFIERS.register("trial_vault_modifier", () -> TrialVaultLootModifier.CODEC);
+
+    public static final Supplier<MapCodec<FarmerBrainLootModifier>> FARMER_BRAIN_MODIFIER =
+            LOOT_MODIFIERS.register("farmer_brain_modifier", () -> FarmerBrainLootModifier.CODEC);
 }

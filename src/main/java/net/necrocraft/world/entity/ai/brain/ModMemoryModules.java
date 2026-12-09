@@ -1,5 +1,6 @@
 package net.necrocraft.world.entity.ai.brain;
 
+import ca.weblite.objc.Proxy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.Unit;
@@ -37,6 +38,12 @@ public final class ModMemoryModules {
 
     public static final DeferredHolder<@NotNull MemoryModuleType<?>, @NotNull MemoryModuleType<Unit>> INVESTIGATING =
             MEMORY_MODULES.register("investigating", () -> new MemoryModuleType<>(Optional.empty()));
+
+    public static final DeferredHolder<@NotNull MemoryModuleType<?>, @NotNull MemoryModuleType<SeedChestMemory>> SEED_CHESTS =
+            MEMORY_MODULES.register("seed_chests", () -> new MemoryModuleType<>(Optional.empty()));
+
+    public static final DeferredHolder<@NotNull MemoryModuleType<?>, @NotNull MemoryModuleType<SeedChestMemory>> BONE_MEAL_CHESTS =
+            MEMORY_MODULES.register("bone_meal_chests", () -> new MemoryModuleType<>(Optional.empty()));
 
     private ModMemoryModules() {}
 }

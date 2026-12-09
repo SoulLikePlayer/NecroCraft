@@ -599,6 +599,22 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
     }
 
     /**
+     * @return {@code true} if any equipped bonus lets this minion fetch seeds from nearby chests
+     *         when it has none (see {@code FetchSeedsFromChestBehavior})
+     */
+    public boolean canScavengeSeeds() {
+        return hasBonusTrigger(BonusTrigger.SEED_SCAVENGING);
+    }
+
+    /**
+     * Returns : {@code true} if any equipped bonus grants this minion the ability to
+     *          automatically use bone meal
+     */
+    public boolean canUseBoneMeal(){
+        return hasBonusTrigger(BonusTrigger.AUTO_FERTILIZE);
+    }
+
+    /**
      * @param trigger the trigger to look for
      * @return {@code true} if any of this minion's equipped bonuses declares {@code trigger}
      */
