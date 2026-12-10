@@ -38,8 +38,8 @@ public class HuntPreySensor extends Sensor<@NotNull AbstractMinion> {
     }
 
     @Override
-    protected void doTick(ServerLevel level, AbstractMinion minion) {
-        Brain<AbstractMinion> brain = minion.getBrain();
+    protected void doTick(@NotNull ServerLevel level, AbstractMinion minion) {
+        Brain<@NotNull AbstractMinion> brain = minion.getBrain();
         Set<EntityType<?>> huntable = minion.getHuntableTargets();
 
         if (minion.isSedentary() || huntable.isEmpty() || minion.getTarget() != null) {

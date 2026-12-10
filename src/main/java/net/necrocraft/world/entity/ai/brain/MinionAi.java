@@ -7,6 +7,7 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.schedule.Activity;
 import net.necrocraft.world.entity.ai.brain.behavior.*;
+import net.necrocraft.world.entity.ai.brain.behavior.alchemist.BrewPotionsBehavior;
 import net.necrocraft.world.entity.ai.brain.behavior.farmer.*;
 import net.necrocraft.world.entity.ai.brain.behavior.hunter.HuntPreyBehavior;
 import net.necrocraft.world.entity.minion.AbstractMinion;
@@ -43,7 +44,7 @@ public final class MinionAi {
         return provider;
     }
 
-    private static List<ActivityData<AbstractMinion>> activities(AbstractMinion minion) {
+    private static List<ActivityData<@NotNull AbstractMinion>> activities(AbstractMinion minion) {
         return List.of(
                 ActivityData.create(
                         Activity.CORE,
@@ -55,8 +56,8 @@ public final class MinionAi {
                 ActivityData.create(Activity.IDLE, idleBehaviors(minion)));
     }
 
-    private static ImmutableList<Pair<Integer, ? extends BehaviorControl<? super AbstractMinion>>> idleBehaviors(AbstractMinion minion) {
-        ImmutableList.Builder<Pair<Integer, ? extends BehaviorControl<? super AbstractMinion>>> idle = ImmutableList.builder();
+    private static ImmutableList<@NotNull Pair<Integer, ? extends BehaviorControl<? super AbstractMinion>>> idleBehaviors(AbstractMinion minion) {
+        ImmutableList.Builder<@NotNull Pair<Integer, ? extends BehaviorControl<? super AbstractMinion>>> idle = ImmutableList.builder();
         int priority = 0;
 
         if (minion instanceof EchoingMinion) {
@@ -64,18 +65,22 @@ public final class MinionAi {
         }
 
         idle.add(Pair.of(priority++, new StoreItemsInContainerBehavior(STORE_SPEED, STORAGE_POLICY)));
+
         idle.add(Pair.of(priority++, new FarmCropsBehavior(WORK_SPEED, WORK_RADIUS)));
         idle.add(Pair.of(priority++, new FetchSeedsFromChestBehavior(WORK_SPEED, SEED_SEARCH_RADIUS, WORK_RADIUS)));
         idle.add(Pair.of(priority++, new PlantSeedsBehavior(WORK_SPEED, WORK_RADIUS)));
         idle.add(Pair.of(priority++, new FetchBoneMealFromChestBehavior(WORK_SPEED, SEED_SEARCH_RADIUS, WORK_RADIUS)));
         idle.add(Pair.of(priority++, new FertilizeCropsBehavior(WORK_SPEED, WORK_RADIUS)));
         idle.add(Pair.of(priority++, new TillFarmlandBehavior(WORK_SPEED, WORK_RADIUS)));
+
+        idle.add(Pair.of(priority++, new BrewPotionsBehavior(WORK_SPEED, WORK_RADIUS)));
+
         idle.add(Pair.of(priority, new FollowOwnerBehavior(FOLLOW_SPEED, FOLLOW_START_DISTANCE, FOLLOW_STOP_DISTANCE)));
 
         return idle.build();
     }
 
-    public static Brain<AbstractMinion> makeBrain(Brain<AbstractMinion> brain) {
+    public static Brain<@NotNull AbstractMinion> makeBrain(Brain<@NotNull AbstractMinion> brain) {
         brain.setCoreActivities(Set.of(Activity.CORE));
         brain.setDefaultActivity(Activity.IDLE);
         brain.useDefaultActivity();

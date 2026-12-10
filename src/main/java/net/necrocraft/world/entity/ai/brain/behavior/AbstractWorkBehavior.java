@@ -51,6 +51,20 @@ public abstract class AbstractWorkBehavior extends Behavior<AbstractMinion> {
     /** Whether {@code pos} is a block this behavior wants to act on. */
     protected abstract boolean isValidTarget(Level level, BlockPos pos);
 
+    /**
+     * Minion-aware variant of {@link #isValidTarget(Level, BlockPos)}, used by the scan and by
+     * {@link #canStillUse}. Defaults to the position-only check, so existing behaviors are
+     * unchanged; override it when validity depends on the minion (inventory, profession...).
+     */
+    protected boolean isValidTarget(Level level, AbstractMinion minion, BlockPos pos) {
+        return isValidTarget(level, pos);
+    }
+
+    /** Squared distance under which {@link #work} is called. Override for tall/offset blocks. */
+    protected double interactRangeSq() {
+        return INTERACT_RANGE_SQ;
+    }
+
     /** Does the job on {@code pos}; called once the minion is within interact range. */
     protected abstract void work(ServerLevel level, AbstractMinion minion, BlockPos pos);
 
@@ -73,7 +87,7 @@ public abstract class AbstractWorkBehavior extends Behavior<AbstractMinion> {
         return this.targetPos != null
                 && canWork(minion)
                 && !minion.isMovementControlledByGoal()
-                && isValidTarget(level, this.targetPos);
+                && isValidTarget(level, minion, this.targetPos);
     }
 
     @Override
@@ -91,7 +105,7 @@ public abstract class AbstractWorkBehavior extends Behavior<AbstractMinion> {
 
         minion.getLookControl().setLookAt(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D);
 
-        if (minion.distanceToSqr(Vec3.atCenterOf(pos)) <= INTERACT_RANGE_SQ) {
+        if (minion.distanceToSqr(Vec3.atCenterOf(pos)) <= interactRangeSq()) {
             minion.getNavigation().stop();
             work(level, minion, pos);
             this.targetPos = null;
@@ -126,7 +140,7 @@ public abstract class AbstractWorkBehavior extends Behavior<AbstractMinion> {
             for (int dz = -this.horizontalRadius; dz <= this.horizontalRadius; dz++) {
                 for (int dy = -this.verticalRadius; dy <= this.verticalRadius; dy++) {
                     cursor.setWithOffset(origin, dx, dy, dz);
-                    if (isValidTarget(level, cursor)) {
+                    if (isValidTarget(level, minion, cursor)) {
                         double distSq = origin.distSqr(cursor);
                         if (distSq < bestDistSq) {
                             bestDistSq = distSq;

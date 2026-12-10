@@ -7,7 +7,8 @@ import javax.annotation.Nullable;
 
 public enum MinionProfession {
     NONE(null),
-    FARMER(vanilla("farmer"));
+    FARMER(vanilla("farmer")),
+    ALCHEMIST(vanilla("cleric"));
 
     private final @Nullable Identifier texture;
 

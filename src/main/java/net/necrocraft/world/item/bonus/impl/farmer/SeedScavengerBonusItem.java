@@ -1,4 +1,4 @@
-package net.necrocraft.world.item.bonus.impl;
+package net.necrocraft.world.item.bonus.impl.farmer;
 
 import net.necrocraft.world.entity.minion.AbstractMinion;
 import net.necrocraft.world.entity.minion.MinionProfession;

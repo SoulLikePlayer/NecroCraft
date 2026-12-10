@@ -1,4 +1,4 @@
-package net.necrocraft.world.item.bonus.impl;
+package net.necrocraft.world.item.bonus.impl.farmer;
 
 import net.necrocraft.world.entity.minion.AbstractMinion;
 import net.necrocraft.world.item.bonus.AbstractBonusItem;
@@ -6,9 +6,9 @@ import net.necrocraft.world.item.bonus.BonusTrigger;
 import net.necrocraft.world.item.bonus.BonusType;
 import org.jetbrains.annotations.NotNull;
 
-public class AutoPlanterBonusItem extends AbstractBonusItem {
+public class AutoTillerBonusItem extends AbstractBonusItem {
 
-    public AutoPlanterBonusItem(Properties properties) {
+    public AutoTillerBonusItem(Properties properties) {
         super(properties);
     }
 
@@ -19,7 +19,7 @@ public class AutoPlanterBonusItem extends AbstractBonusItem {
 
     @Override
     public @NotNull BonusTrigger getBonusTrigger() {
-        return BonusTrigger.AUTO_PLANT;
+        return BonusTrigger.AUTO_TILL;
     }
 
     @Override

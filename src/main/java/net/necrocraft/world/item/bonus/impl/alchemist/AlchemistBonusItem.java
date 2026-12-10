@@ -1,4 +1,4 @@
-package net.necrocraft.world.item.bonus.impl;
+package net.necrocraft.world.item.bonus.impl.alchemist;
 
 import net.necrocraft.world.entity.minion.AbstractMinion;
 import net.necrocraft.world.entity.minion.MinionProfession;
@@ -6,9 +6,8 @@ import net.necrocraft.world.item.bonus.AbstractBonusItem;
 import net.necrocraft.world.item.bonus.BonusType;
 import org.jetbrains.annotations.NotNull;
 
-public class FarmerBonusItem extends AbstractBonusItem {
-
-    public FarmerBonusItem(Properties properties) {
+public class AlchemistBonusItem extends AbstractBonusItem {
+    public AlchemistBonusItem(Properties properties) {
         super(properties);
     }
 
@@ -18,16 +17,11 @@ public class FarmerBonusItem extends AbstractBonusItem {
     }
 
     @Override
-    public boolean isSedentary() {
-        return true;
-    }
-
-    @Override
     public void applyEffectes(@NotNull AbstractMinion minion) {
     }
 
     @Override
     public @NotNull MinionProfession getProfession() {
-        return MinionProfession.FARMER;
+        return MinionProfession.ALCHEMIST;
     }
 }

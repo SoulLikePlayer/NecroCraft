@@ -1116,6 +1116,26 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
         return MinionProfession.byId(this.entityData.get(DATA_PROFESSION_ID));
     }
 
+    /**
+     * @return {@code true} if an equipped bonus declares {@link BonusTrigger#ADVANCED_JOB}
+     *         for this minion's current profession
+     */
+    public boolean hasAdvancedJob() {
+        MinionProfession profession = this.getProfession();
+        if (profession == MinionProfession.NONE) {
+            return false;
+        }
+        for (Identifier bonusId : this.bonuses) {
+            Optional<AbstractBonusItem> bonus = BonusUtil.resolve(bonusId);
+            if (bonus.isPresent()
+                    && bonus.get().getBonusTrigger() == BonusTrigger.ADVANCED_JOB
+                    && bonus.get().getProfession() == profession) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void syncProfession() {
         MinionProfession profession = MinionProfession.NONE;
         for (Identifier bonusId : this.bonuses) {

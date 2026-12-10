@@ -6,6 +6,10 @@ import net.necrocraft.world.entity.ModEntity;
 import net.necrocraft.world.food.ModFoods;
 import net.necrocraft.world.item.bonus.AbstractBonusItem;
 import net.necrocraft.world.item.bonus.impl.*;
+import net.necrocraft.world.item.bonus.impl.alchemist.AlchemistAwakeningBonusItem;
+import net.necrocraft.world.item.bonus.impl.alchemist.AlchemistBonusItem;
+import net.necrocraft.world.item.bonus.impl.alchemist.AlchemistBrainBonusItem;
+import net.necrocraft.world.item.bonus.impl.farmer.*;
 import net.necrocraft.world.item.bonus.impl.synced.*;
 import net.necrocraft.world.item.book.NecronomiconItem;
 import net.necrocraft.world.item.book.NecronomiconVolume;
@@ -276,8 +280,14 @@ public class ModItems{
     public static final DeferredItem<@NotNull AbstractBonusItem> TRIAL_VAULT_BONUS_ITEM =
             registerBonus("trial_vault_bonus_item", TrialVaultBonusItem::new, Rarity.RARE);
 
+    public static final DeferredItem<@NotNull AbstractBonusItem> ALCHEMIST_BONUS_ITEM =
+            registerBonus("alchemist_bonus_item", AlchemistBonusItem::new);
+
     public static final DeferredItem<@NotNull AbstractBonusItem> ALCHEMIST_BRAIN_BONUS_ITEM =
-            registerBonus("alchemist_bonus_item", AlchemistBrainBonusItem::new);
+            registerBonus("alchemist_brain_bonus_item", AlchemistBrainBonusItem::new);
+
+    public static final DeferredItem<@NotNull AbstractBonusItem> ALCHEMIST_AWAKENING_BONUS_ITEM =
+            registerBonus("alchemist_awakening_bonus_item", AlchemistAwakeningBonusItem::new);
 
     public static final DeferredItem<@NotNull AbstractBonusItem> SEED_SCAVENGER_BONUS_ITEM =
             registerBonus("seed_scavenger_bonus_item", SeedScavengerBonusItem::new);

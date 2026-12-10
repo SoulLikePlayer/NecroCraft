@@ -55,7 +55,7 @@ public class FertilizeCropsBehavior extends AbstractWorkBehavior {
             return;
         }
 
-        if (BoneMealItem.growCrop(new ItemStack(Items.BONE_MEAL), level, pos)) {
+        if (BoneMealItem.applyBonemeal(new ItemStack(Items.BONE_MEAL), level, pos, null)) {
             minion.consumeItem(Items.BONE_MEAL, 1);
             level.levelEvent(BONE_MEAL_PARTICLES_EVENT, pos, 15);
         }
