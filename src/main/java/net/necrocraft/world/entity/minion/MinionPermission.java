@@ -4,5 +4,7 @@ public enum MinionPermission {
     AUTO_PLANT,
     AUTO_TILL,
     AUTO_FERTILIZE,
-    SEED_SCAVENGING
+    SEED_SCAVENGING,
+
+    USE_ADVANCED_METHOD_FOR_PROFESSION
 }

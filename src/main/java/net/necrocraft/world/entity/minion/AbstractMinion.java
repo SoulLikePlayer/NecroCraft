@@ -595,20 +595,6 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
     }
 
     /**
-     * @param trigger the trigger to look for
-     * @return {@code true} if any of this minion's equipped bonuses declares {@code trigger}
-     */
-    private boolean hasBonusTrigger(@NotNull BonusTrigger trigger) {
-        for (Identifier bonusId : this.bonuses) {
-            Optional<AbstractBonusItem> bonus = BonusUtil.resolve(bonusId);
-            if (bonus.isPresent() && bonus.get().getBonusTrigger() == trigger) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
      * Calls {@link AbstractBonusItem#applyEffectes(AbstractMinion)} on every
      * equipped bonus whose {@link AbstractBonusItem#getBonusTrigger()}
      * matches {@code trigger}, regardless of minion type.
@@ -1117,7 +1103,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
     }
 
     /**
-     * @return {@code true} if an equipped bonus declares {@link BonusTrigger#ADVANCED_JOB}
+     * @return {@code true} if an equipped bonus declares {@link MinionPermission#USE_ADVANCED_METHOD_FOR_PROFESSION}
      *         for this minion's current profession
      */
     public boolean hasAdvancedJob() {
@@ -1128,7 +1114,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
         for (Identifier bonusId : this.bonuses) {
             Optional<AbstractBonusItem> bonus = BonusUtil.resolve(bonusId);
             if (bonus.isPresent()
-                    && bonus.get().getBonusTrigger() == BonusTrigger.ADVANCED_JOB
+                    && bonus.get().getPermissions().contains(MinionPermission.USE_ADVANCED_METHOD_FOR_PROFESSION)
                     && bonus.get().getProfession() == profession) {
                 return true;
             }
@@ -1155,14 +1141,14 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
     }
 
     @Override
-    protected Brain<?> makeBrain(Brain.Packed packed) {
+    protected @NotNull Brain<?> makeBrain(Brain.@NotNull Packed packed) {
         return MinionAi.makeBrain(this.brainProvider().makeBrain(this, packed));
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public Brain<AbstractMinion> getBrain() {
-        return (Brain<AbstractMinion>) super.getBrain();
+    public @NotNull Brain<@NotNull AbstractMinion> getBrain() {
+        return (Brain<@NotNull AbstractMinion>) super.getBrain();
     }
 
     @Override
@@ -1178,5 +1164,4 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
         return this.goalSelector.getAvailableGoals().stream()
                 .anyMatch(g -> g.isRunning() && g.getFlags().contains(Goal.Flag.MOVE));
     }
-
 }
