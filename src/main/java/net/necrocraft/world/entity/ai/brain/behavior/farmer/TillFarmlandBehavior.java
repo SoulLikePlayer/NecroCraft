@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.necrocraft.util.FarmingUtil;
 import net.necrocraft.world.entity.ai.brain.behavior.AbstractWorkBehavior;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.MinionPermission;
 
 /**
  * Brain port of {@code TillFarmlandGoal}: a minion with the auto-till bonus and a
@@ -35,7 +36,7 @@ public class TillFarmlandBehavior extends AbstractWorkBehavior {
 
     @Override
     protected boolean canWork(AbstractMinion minion) {
-        return minion.canAutoTill() && FarmPlanner.hasHoe(minion);
+        return minion.hasPermission(MinionPermission.AUTO_TILL) && FarmPlanner.hasHoe(minion);
     }
 
     @Override

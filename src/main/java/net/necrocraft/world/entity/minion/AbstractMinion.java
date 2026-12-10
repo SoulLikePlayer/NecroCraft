@@ -584,34 +584,14 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
         return targets;
     }
 
-    /**
-     * @return {@code true} if any equipped bonus grants this minion the ability to automatically plant seeds
-     */
-    public boolean canAutoPlant() {
-        return hasBonusTrigger(BonusTrigger.AUTO_PLANT);
-    }
-
-    /**
-     * @return {@code true} if any equipped bonus grants this minion the ability to automatically till soil
-     */
-    public boolean canAutoTill() {
-        return hasBonusTrigger(BonusTrigger.AUTO_TILL);
-    }
-
-    /**
-     * @return {@code true} if any equipped bonus lets this minion fetch seeds from nearby chests
-     *         when it has none (see {@code FetchSeedsFromChestBehavior})
-     */
-    public boolean canScavengeSeeds() {
-        return hasBonusTrigger(BonusTrigger.SEED_SCAVENGING);
-    }
-
-    /**
-     * Returns : {@code true} if any equipped bonus grants this minion the ability to
-     *          automatically use bone meal
-     */
-    public boolean canUseBoneMeal(){
-        return hasBonusTrigger(BonusTrigger.AUTO_FERTILIZE);
+    public boolean hasPermission(@NotNull MinionPermission permission) {
+        for (Identifier bonusId : this.bonuses) {
+            Optional<AbstractBonusItem> bonus = BonusUtil.resolve(bonusId);
+            if (bonus.isPresent() && bonus.get().getPermissions().contains(permission)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

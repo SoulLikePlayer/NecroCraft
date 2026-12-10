@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.necrocraft.world.entity.ai.brain.behavior.AbstractWorkBehavior;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.MinionPermission;
 
 /**
  * Bone Palm: a sedentary farmer minion carrying the Bone Palm bonus walks to the nearest
@@ -31,7 +32,7 @@ public class FertilizeCropsBehavior extends AbstractWorkBehavior {
 
     @Override
     protected boolean canWork(AbstractMinion minion) {
-        return minion.isSedentary() && minion.canUseBoneMeal() && hasBoneMeal(minion);
+        return minion.isSedentary() && minion.hasPermission(MinionPermission.AUTO_FERTILIZE) && hasBoneMeal(minion);
     }
 
     @Override

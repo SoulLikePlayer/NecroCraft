@@ -3,6 +3,7 @@ package net.necrocraft.world.item.bonus;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.MinionPermission;
 import net.necrocraft.world.entity.minion.MinionProfession;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,19 +21,16 @@ public abstract class AbstractBonusItem extends Item {
 
     public abstract @NotNull BonusType getBonusTypes();
 
-    /**
-     * The single moment at which this bonus acts. {@link BonusTrigger#AUTO_PLANT}
-     * and {@link BonusTrigger#AUTO_TILL} are continuous (checked every tick by
-     * {@link AbstractMinion}'s goals) rather than one-shot, but they're
-     * expressed through the same enum so every bonus declares "when" it does
-     * something through this one method.
-     */
     public @NotNull BonusTrigger getBonusTrigger(){
         return BonusTrigger.NONE;
     }
 
     public @NotNull MinionProfession getProfession() {
         return MinionProfession.NONE;
+    }
+
+    public Set<MinionPermission> getPermissions() {
+        return Set.of();
     }
 
     /** Effect applied to every minion carrying this bonus when {@link #getBonusTrigger()} fires. */

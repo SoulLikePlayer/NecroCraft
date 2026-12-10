@@ -6,6 +6,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.necrocraft.world.entity.ai.brain.behavior.AbstractWorkBehavior;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.MinionPermission;
 
 /**
  * Brain port of {@code PlantSeedsGoal}: a sedentary minion with the auto-plant
@@ -22,7 +23,7 @@ public class PlantSeedsBehavior extends AbstractWorkBehavior {
 
     @Override
     protected boolean canWork(AbstractMinion minion) {
-        return minion.isSedentary() && minion.canAutoPlant() && FarmPlanner.hasAnySeed(minion);
+        return minion.isSedentary() && minion.hasPermission(MinionPermission.AUTO_PLANT) && FarmPlanner.hasAnySeed(minion);
     }
 
     @Override

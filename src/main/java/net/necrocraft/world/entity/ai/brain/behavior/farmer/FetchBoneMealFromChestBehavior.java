@@ -6,6 +6,7 @@ import net.minecraft.world.item.Items;
 import net.necrocraft.world.entity.ai.brain.ModMemoryModules;
 import net.necrocraft.world.entity.ai.brain.behavior.AbstractFetchFromChestBehavior;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.MinionPermission;
 
 /**
  * Bone Palm: a sedentary farmer minion carrying the Bone Palm bonus that has NO bone meal
@@ -24,7 +25,7 @@ public class FetchBoneMealFromChestBehavior extends AbstractFetchFromChestBehavi
 
     @Override
     protected boolean canFetch(AbstractMinion minion) {
-        return minion.canUseBoneMeal() && minion.isSedentary();
+        return minion.hasPermission(MinionPermission.AUTO_FERTILIZE) && minion.isSedentary();
     }
 
     @Override

@@ -5,9 +5,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.necrocraft.util.FarmingUtil;
+import net.necrocraft.world.entity.ai.brain.MinionAi;
 import net.necrocraft.world.entity.ai.brain.behavior.JobStoragePolicy;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.MinionPermission;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
 
 public final class FarmerStoragePolicy implements JobStoragePolicy {
@@ -18,9 +22,10 @@ public final class FarmerStoragePolicy implements JobStoragePolicy {
 
     @Override
     public Predicate<ItemStack> depositFilter(ServerLevel level, AbstractMinion minion) {
-        boolean farmer = minion.canAutoPlant() || minion.canAutoTill() || minion.canScavengeSeeds();
-        if (!farmer) {
-            return stack -> true;               // pas fermier : aucune contrainte
+        List<MinionPermission> farmerPermission = List.of(MinionPermission.AUTO_TILL, MinionPermission.AUTO_PLANT, MinionPermission.AUTO_FERTILIZE, MinionPermission.SEED_SCAVENGING);
+
+        for(MinionPermission permission : farmerPermission){
+            if(!minion.hasPermission(permission)) return stack -> true;
         }
         boolean keepSeeds = hasPlantingWork(level, minion, workRadius);
         return stack -> {
@@ -32,15 +37,16 @@ public final class FarmerStoragePolicy implements JobStoragePolicy {
 
     @Override
     public void onDeposited(AbstractMinion minion, BlockPos container, ItemStack deposited, long now) {
-        if (minion.canScavengeSeeds() && FarmPlanner.isSeed(deposited.getItem())) {
+        if (minion.hasPermission(MinionPermission.SEED_SCAVENGING) && FarmPlanner.isSeed(deposited.getItem())) {
             FetchSeedsFromChestBehavior.memoryOf(minion)
                     .markWithSeeds(FetchSeedsFromChestBehavior.canonical(minion.level(), container), now);
         }
     }
 
     public static boolean hasPlantingWork(ServerLevel level, AbstractMinion minion, int workRadius) {
-        boolean plant = minion.canAutoPlant();
-        boolean till = minion.canAutoTill() && FarmPlanner.hasHoe(minion);
+        boolean plant = minion.hasPermission(MinionPermission.AUTO_PLANT);
+        boolean till = minion.hasPermission(MinionPermission.AUTO_TILL)
+                && FarmPlanner.hasHoe(minion);
         if (!plant && !till) {
             return false;
         }

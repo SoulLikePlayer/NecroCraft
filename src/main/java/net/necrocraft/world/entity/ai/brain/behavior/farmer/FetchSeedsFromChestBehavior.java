@@ -6,6 +6,7 @@ import net.necrocraft.world.entity.ai.brain.ModMemoryModules;
 import net.necrocraft.world.entity.ai.brain.SeedChestMemory;
 import net.necrocraft.world.entity.ai.brain.behavior.AbstractFetchFromChestBehavior;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.MinionPermission;
 
 /**
  * Seed Scavenger: a sedentary minion carrying the seed-scavenger bonus that has
@@ -24,7 +25,7 @@ public class FetchSeedsFromChestBehavior extends AbstractFetchFromChestBehavior 
 
     @Override
     protected boolean canFetch(AbstractMinion minion) {
-        return minion.canScavengeSeeds() && minion.isSedentary();
+        return minion.hasPermission(MinionPermission.SEED_SCAVENGING) && minion.isSedentary();
     }
 
     @Override
