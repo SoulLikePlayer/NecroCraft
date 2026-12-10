@@ -48,8 +48,13 @@ public abstract class AbstractWorkBehavior extends Behavior<AbstractMinion> {
     /** Cheap, per-tick precondition (sedentary, has seed, has hoe...). */
     protected abstract boolean canWork(AbstractMinion minion);
 
-    /** Whether {@code pos} is a block this behavior wants to act on. */
-    protected abstract boolean isValidTarget(Level level, BlockPos pos);
+    /**
+     * Whether {@code pos} is a block this behavior wants to act on. Override this OR the
+     * minion-aware variant below (which is the one actually used by the scan).
+     */
+    protected boolean isValidTarget(Level level, BlockPos pos) {
+        return false;
+    }
 
     /**
      * Minion-aware variant of {@link #isValidTarget(Level, BlockPos)}, used by the scan and by
@@ -60,9 +65,25 @@ public abstract class AbstractWorkBehavior extends Behavior<AbstractMinion> {
         return isValidTarget(level, pos);
     }
 
+    /**
+     * Lower wins. Only called on valid targets; the scan picks the lowest {@code (priority, distance)}.
+     * Defaults to 0 for everything, i.e. plain "nearest target".
+     */
+    protected int priorityOf(Level level, AbstractMinion minion, BlockPos pos) {
+        return 0;
+    }
+
     /** Squared distance under which {@link #work} is called. Override for tall/offset blocks. */
     protected double interactRangeSq() {
         return INTERACT_RANGE_SQ;
+    }
+
+    /**
+     * Per-target variant of {@link #interactRangeSq()}, used when the range depends on what is being
+     * worked on (tasks of different blocks). Defaults to the fixed range.
+     */
+    protected double interactRangeSq(Level level, AbstractMinion minion, BlockPos pos) {
+        return interactRangeSq();
     }
 
     /** Does the job on {@code pos}; called once the minion is within interact range. */
@@ -105,7 +126,7 @@ public abstract class AbstractWorkBehavior extends Behavior<AbstractMinion> {
 
         minion.getLookControl().setLookAt(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D);
 
-        if (minion.distanceToSqr(Vec3.atCenterOf(pos)) <= interactRangeSq()) {
+        if (minion.distanceToSqr(Vec3.atCenterOf(pos)) <= interactRangeSq(level, minion, pos)) {
             minion.getNavigation().stop();
             work(level, minion, pos);
             this.targetPos = null;
@@ -134,6 +155,7 @@ public abstract class AbstractWorkBehavior extends Behavior<AbstractMinion> {
         BlockPos origin = minion.blockPosition();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         BlockPos best = null;
+        int bestPriority = Integer.MAX_VALUE;
         double bestDistSq = Double.MAX_VALUE;
 
         for (int dx = -this.horizontalRadius; dx <= this.horizontalRadius; dx++) {
@@ -141,8 +163,10 @@ public abstract class AbstractWorkBehavior extends Behavior<AbstractMinion> {
                 for (int dy = -this.verticalRadius; dy <= this.verticalRadius; dy++) {
                     cursor.setWithOffset(origin, dx, dy, dz);
                     if (isValidTarget(level, minion, cursor)) {
+                        int priority = priorityOf(level, minion, cursor);
                         double distSq = origin.distSqr(cursor);
-                        if (distSq < bestDistSq) {
+                        if (priority < bestPriority || (priority == bestPriority && distSq < bestDistSq)) {
+                            bestPriority = priority;
                             bestDistSq = distSq;
                             best = cursor.immutable();
                         }

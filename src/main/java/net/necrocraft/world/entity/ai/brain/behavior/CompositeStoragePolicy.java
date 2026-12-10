@@ -9,9 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-public final class CompositeStoragePolicy implements JobStoragePolicy {
-    private final List<JobStoragePolicy> policies;
-
+public record CompositeStoragePolicy(List<JobStoragePolicy> policies) implements JobStoragePolicy {
     public CompositeStoragePolicy(List<JobStoragePolicy> policies) {
         this.policies = List.copyOf(policies);
     }

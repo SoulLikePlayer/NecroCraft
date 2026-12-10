@@ -8,6 +8,7 @@ import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
@@ -20,15 +21,15 @@ import java.util.Map;
  * target goal (HuntPrey, Nemesis...) replaced {@code Mob#getTarget} in the
  * meantime, the stale memory is erased without clearing their target.
  */
-public class ClearInvalidTargetBehavior extends Behavior<AbstractMinion> {
+public class ClearInvalidTargetBehavior extends Behavior<@NotNull AbstractMinion> {
 
     public ClearInvalidTargetBehavior() {
         super(Map.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT), 1);
     }
 
     @Override
-    protected boolean checkExtraStartConditions(ServerLevel level, AbstractMinion minion) {
-        Brain<AbstractMinion> brain = minion.getBrain();
+    protected boolean checkExtraStartConditions(@NotNull ServerLevel level, AbstractMinion minion) {
+        Brain<@NotNull AbstractMinion> brain = minion.getBrain();
         LivingEntity remembered = brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
         return remembered == null
                 || minion.getTarget() != remembered

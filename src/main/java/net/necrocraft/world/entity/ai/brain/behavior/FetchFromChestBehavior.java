@@ -26,23 +26,23 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Generic "fetch something from a nearby chest/barrel" behavior.
+ * "Fetch something from a nearby chest/barrel", for any number of {@link FetchSpec}s in one behavior.
  * <p>
- * The minion walks to a chest/barrel, opens it, takes the wanted items and remembers
- * what it saw in a {@link SeedChestMemory} (one memory module per kind of item, so a
- * chest empty of seeds is not wrongly considered empty of bone meal):
+ * Each trip serves <b>one</b> spec (the first one that is allowed, missing its item and has work to do),
+ * so the per-item chest memory stays exact:
  * <ul>
  *     <li>chests known to hold the item are visited first (nearest first);</li>
- *     <li>then chests it has never looked into (or whose "empty" mark expired);</li>
+ *     <li>then chests never looked into (or whose "empty" mark expired);</li>
  *     <li>chests marked empty / unreachable are skipped for 5 minutes.</li>
  * </ul>
- * Subclasses only describe <i>what</i> is fetched and <i>when</i>.
+ * Replaces {@code AbstractFetchFromChestBehavior} and its per-item subclasses.
  */
-public abstract class AbstractFetchFromChestBehavior extends Behavior<@NotNull AbstractMinion> {
+public class FetchFromChestBehavior extends Behavior<@NotNull AbstractMinion> {
     private static final int VERTICAL_RADIUS = 3;
 
     private static final double REACH_SQR = 2.5D * 2.5D;
@@ -51,18 +51,18 @@ public abstract class AbstractFetchFromChestBehavior extends Behavior<@NotNull A
     private static final int MAX_REPATHS = 3;
 
     private static final int SCAN_INTERVAL = 100;
-
     private static final int NO_WORK_INTERVAL = 200;
-
     private static final int FULL_INVENTORY_COOLDOWN = 600;
 
     private final double speedModifier;
     private final int horizontalRadius;
     private final int workRadius;
-    private final MemoryModuleType<SeedChestMemory> memoryType;
+    private final List<FetchSpec> specs;
 
     private long nextScanTick;
 
+    /** The spec of the trip in progress. */
+    private @Nullable FetchSpec active;
     private @Nullable BlockPos target;
     private @Nullable Container openContainer;
     private long deadline;
@@ -72,56 +72,56 @@ public abstract class AbstractFetchFromChestBehavior extends Behavior<@NotNull A
 
     /**
      * @param horizontalRadius how far around itself the minion looks for chests
-     * @param workRadius       the radius the job behaviors work in, given to {@link #hasWork}
-     * @param memoryType       the memory module storing what the minion knows about chests for this item
+     * @param workRadius       the radius the job behaviors work in, given to {@link FetchSpec#hasWork()}
      */
-    protected AbstractFetchFromChestBehavior(double speedModifier, int horizontalRadius, int workRadius,
-                                             MemoryModuleType<SeedChestMemory> memoryType) {
-        super(conditions(memoryType), 20, 400);
+    public FetchFromChestBehavior(double speedModifier, int horizontalRadius, int workRadius, List<FetchSpec> specs) {
+        super(conditions(specs), 20, 400);
         this.speedModifier = speedModifier;
         this.horizontalRadius = horizontalRadius;
         this.workRadius = workRadius;
-        this.memoryType = memoryType;
+        this.specs = List.copyOf(specs);
     }
 
-    private static Map<MemoryModuleType<?>, MemoryStatus> conditions(MemoryModuleType<SeedChestMemory> memoryType) {
-        return Map.<MemoryModuleType<?>, MemoryStatus>of(
-                memoryType, MemoryStatus.REGISTERED,
-                ModMemoryModules.WORKING.get(), MemoryStatus.VALUE_ABSENT);
+    private static Map<MemoryModuleType<?>, MemoryStatus> conditions(List<FetchSpec> specs) {
+        Map<MemoryModuleType<?>, MemoryStatus> map = new HashMap<>();
+        for (FetchSpec spec : specs) {
+            map.put(spec.memory(), MemoryStatus.REGISTERED);
+        }
+        map.put(ModMemoryModules.WORKING.get(), MemoryStatus.VALUE_ABSENT);
+        return map;
     }
-
-    /** Does this minion have the right bonus / job / state to fetch this item at all? */
-    protected abstract boolean canFetch(AbstractMinion minion);
-
-    /** Does the minion already carry what it would come for? (then it does not go) */
-    protected abstract boolean alreadyHasItem(AbstractMinion minion);
-
-    /** Is this stack something to take from the chest? */
-    protected abstract boolean isWanted(ItemStack stack);
-
-    /** Is there anything around to use the item on? Avoids useless trips. */
-    protected abstract boolean hasWork(ServerLevel level, AbstractMinion minion, int workRadius);
-
-    /** Max number of each wanted item type taken per visit. */
-    protected abstract int maxPerItemType();
-
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, AbstractMinion minion) {
-        if (!canFetch(minion) || alreadyHasItem(minion)) {
-            return false;
-        }
         long now = level.getGameTime();
-        if (now < nextScanTick) {
-            return false;
+        boolean attempted = false;
+        boolean anyWork = false;
+
+        for (FetchSpec spec : specs) {
+            if (!spec.allowed().test(minion) || spec.alreadyHas().test(minion)) {
+                continue;
+            }
+            if (now < nextScanTick) {
+                return false;
+            }
+            attempted = true;
+            if (!spec.hasWork().test(level, minion, workRadius)) {
+                continue;
+            }
+            anyWork = true;
+            BlockPos found = findTarget(level, minion, spec, now);
+            if (found != null) {
+                active = spec;
+                target = found;
+                nextScanTick = now + SCAN_INTERVAL;
+                return true;
+            }
         }
-        if (!hasWork(level, minion, workRadius)) {
-            nextScanTick = now + NO_WORK_INTERVAL;
-            return false;
+
+        if (attempted) {
+            nextScanTick = now + (anyWork ? SCAN_INTERVAL : NO_WORK_INTERVAL);
         }
-        nextScanTick = now + SCAN_INTERVAL;
-        target = findTarget(level, minion, now);
-        return target != null;
+        return false;
     }
 
     @Override
@@ -131,45 +131,46 @@ public abstract class AbstractFetchFromChestBehavior extends Behavior<@NotNull A
         repaths = 0;
         finished = false;
         openContainer = null;
-        moveToTarget(level, minion, gameTime);
+        moveToTarget(minion, gameTime);
     }
 
     @Override
     protected boolean canStillUse(ServerLevel level, AbstractMinion minion, long gameTime) {
-        return !finished && target != null && canFetch(minion);
+        return !finished && target != null && active != null && active.allowed().test(minion);
     }
 
     @Override
     protected void tick(ServerLevel level, AbstractMinion minion, long gameTime) {
-        if (target == null || finished) {
+        FetchSpec spec = active;
+        if (target == null || spec == null || finished) {
             return;
         }
 
         if (openContainer != null) {
             if (gameTime - openedAt >= OPEN_TICKS) {
-                takeItems(minion, gameTime);
+                takeItems(minion, spec, gameTime);
                 finished = true;
             }
             return;
         }
 
-        if (alreadyHasItem(minion)) {
+        if (spec.alreadyHas().test(minion)) {
             finished = true;
             return;
         }
         if (gameTime > deadline) {
-            giveUp(minion, gameTime);
+            giveUp(minion, spec, gameTime);
             return;
         }
 
         if (minion.distanceToSqr(Vec3.atCenterOf(target)) <= REACH_SQR) {
             minion.getNavigation().stop();
-            open(level, minion, gameTime);
+            open(level, minion, spec, gameTime);
         } else if (minion.getNavigation().isDone()) {
             if (++repaths > MAX_REPATHS) {
-                giveUp(minion, gameTime);
+                giveUp(minion, spec, gameTime);
             } else {
-                moveToTarget(level, minion, gameTime);
+                moveToTarget(minion, gameTime);
             }
         }
     }
@@ -180,35 +181,36 @@ public abstract class AbstractFetchFromChestBehavior extends Behavior<@NotNull A
         minion.getNavigation().stop();
         minion.getBrain().eraseMemory(ModMemoryModules.WORKING.get());
         target = null;
+        active = null;
         finished = false;
     }
 
-    private void moveToTarget(ServerLevel level, AbstractMinion minion, long gameTime) {
-        if (target == null) {
+    private void moveToTarget(AbstractMinion minion, long gameTime) {
+        if (target == null || active == null) {
             return;
         }
         PathNavigation navigation = minion.getNavigation();
         Path path = navigation.createPath(target, 1);
         if (path == null) {
-            giveUp(minion, gameTime);
+            giveUp(minion, active, gameTime);
             return;
         }
         navigation.moveTo(path, speedModifier);
     }
 
     /** Unreachable or stuck: treat the chest like an empty one so it is skipped for 5 minutes. */
-    private void giveUp(AbstractMinion minion, long gameTime) {
+    private void giveUp(AbstractMinion minion, FetchSpec spec, long gameTime) {
         if (target != null) {
-            memoryOf(minion).markEmpty(target, gameTime);
+            memoryOf(minion, spec.memory()).markEmpty(target, gameTime);
         }
         finished = true;
     }
 
-    private void open(ServerLevel level, AbstractMinion minion, long gameTime) {
+    private void open(ServerLevel level, AbstractMinion minion, FetchSpec spec, long gameTime) {
         Container container = target == null ? null : containerAt(level, target);
         if (container == null) {
             if (target != null) {
-                memoryOf(minion).forget(target);
+                memoryOf(minion, spec.memory()).forget(target);
             }
             finished = true;
             return;
@@ -227,12 +229,12 @@ public abstract class AbstractFetchFromChestBehavior extends Behavior<@NotNull A
         minion.clearOpenedChestPos();
     }
 
-    private void takeItems(AbstractMinion minion, long now) {
+    private void takeItems(AbstractMinion minion, FetchSpec spec, long now) {
         Container chest = openContainer;
         if (chest == null || target == null) {
             return;
         }
-        SeedChestMemory memory = memoryOf(minion);
+        SeedChestMemory memory = memoryOf(minion, spec.memory());
 
         Map<Item, Integer> taken = new HashMap<>();
         int movedTotal = 0;
@@ -240,11 +242,11 @@ public abstract class AbstractFetchFromChestBehavior extends Behavior<@NotNull A
 
         for (int slot = 0; slot < chest.getContainerSize() && !inventoryFull; slot++) {
             ItemStack stack = chest.getItem(slot);
-            if (stack.isEmpty() || !isWanted(stack)) {
+            if (stack.isEmpty() || !spec.wanted().test(stack)) {
                 continue;
             }
             Item item = stack.getItem();
-            int wanted = Math.min(stack.getCount(), maxPerItemType() - taken.getOrDefault(item, 0));
+            int wanted = Math.min(stack.getCount(), spec.maxPerType() - taken.getOrDefault(item, 0));
             if (wanted <= 0) {
                 continue;
             }
@@ -262,7 +264,7 @@ public abstract class AbstractFetchFromChestBehavior extends Behavior<@NotNull A
         }
         chest.setChanged();
 
-        if (containsWanted(chest)) {
+        if (containsWanted(chest, spec)) {
             memory.markWithSeeds(target, now);
             if (movedTotal == 0) {
                 nextScanTick = now + FULL_INVENTORY_COOLDOWN;
@@ -273,10 +275,10 @@ public abstract class AbstractFetchFromChestBehavior extends Behavior<@NotNull A
         closeContainer(minion);
     }
 
-    private boolean containsWanted(Container chest) {
+    private static boolean containsWanted(Container chest, FetchSpec spec) {
         for (int slot = 0; slot < chest.getContainerSize(); slot++) {
             ItemStack stack = chest.getItem(slot);
-            if (!stack.isEmpty() && isWanted(stack)) {
+            if (!stack.isEmpty() && spec.wanted().test(stack)) {
                 return true;
             }
         }
@@ -285,10 +287,10 @@ public abstract class AbstractFetchFromChestBehavior extends Behavior<@NotNull A
 
     /**
      * Known chests with the item first, then never-seen / expired ones; known-empty ones are skipped.
-     * Also refreshes the memory (drops expired marks and chests that no longer exist).
+     * Also refreshes the spec's memory (drops expired marks and chests that no longer exist).
      */
-    private @Nullable BlockPos findTarget(ServerLevel level, AbstractMinion minion, long now) {
-        SeedChestMemory memory = memoryOf(minion);
+    private @Nullable BlockPos findTarget(ServerLevel level, AbstractMinion minion, FetchSpec spec, long now) {
+        SeedChestMemory memory = memoryOf(minion, spec.memory());
         BlockPos center = minion.blockPosition();
 
         Set<BlockPos> found = new HashSet<>();
@@ -324,11 +326,7 @@ public abstract class AbstractFetchFromChestBehavior extends Behavior<@NotNull A
         return bestKnown != null ? bestKnown : bestUnknown;
     }
 
-    private SeedChestMemory memoryOf(AbstractMinion minion) {
-        return memoryOf(minion, memoryType);
-    }
-
-    protected static SeedChestMemory memoryOf(AbstractMinion minion, MemoryModuleType<SeedChestMemory> type) {
+    public static SeedChestMemory memoryOf(AbstractMinion minion, MemoryModuleType<SeedChestMemory> type) {
         Brain<AbstractMinion> brain = minion.getBrain();
         return brain.getMemory(type).orElseGet(() -> {
             SeedChestMemory memory = new SeedChestMemory();
@@ -342,7 +340,7 @@ public abstract class AbstractFetchFromChestBehavior extends Behavior<@NotNull A
     }
 
     /** One key per container: a double chest is identified by its lowest half. */
-    static BlockPos canonical(BlockState state, BlockPos pos) {
+    public static BlockPos canonical(BlockState state, BlockPos pos) {
         if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
             BlockPos other = ChestBlock.getConnectedBlockPos(pos, state);
             return other.asLong() < pos.asLong() ? other.immutable() : pos.immutable();

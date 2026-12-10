@@ -34,8 +34,6 @@ import java.util.Map;
 import java.util.function.ToIntFunction;
 
 /**
- * Shared "farm brain" used by {@link TillFarmlandBehavior}, {@link PlantSeedsBehavior}
- * and {@link FarmCropsBehavior} so the three behaviors build and keep the same field.
  * <p>
  * Everything here mirrors vanilla rules:
  * <ul>
