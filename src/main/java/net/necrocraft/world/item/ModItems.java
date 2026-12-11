@@ -6,7 +6,7 @@ import net.necrocraft.world.entity.ModEntity;
 import net.necrocraft.world.food.ModFoods;
 import net.necrocraft.world.item.bonus.AbstractBonusItem;
 import net.necrocraft.world.item.bonus.impl.*;
-import net.necrocraft.world.item.bonus.impl.alchemist.AlchemistAwakeningBonusItem;
+import net.necrocraft.world.item.bonus.impl.alchemist.AlchemistAdvancedBonusItem;
 import net.necrocraft.world.item.bonus.impl.alchemist.AlchemistBonusItem;
 import net.necrocraft.world.item.bonus.impl.alchemist.AlchemistBrainBonusItem;
 import net.necrocraft.world.item.bonus.impl.farmer.*;
@@ -286,14 +286,17 @@ public class ModItems{
     public static final DeferredItem<@NotNull AbstractBonusItem> ALCHEMIST_BRAIN_BONUS_ITEM =
             registerBonus("alchemist_brain_bonus_item", AlchemistBrainBonusItem::new);
 
-    public static final DeferredItem<@NotNull AbstractBonusItem> ALCHEMIST_AWAKENING_BONUS_ITEM =
-            registerBonus("alchemist_awakening_bonus_item", AlchemistAwakeningBonusItem::new);
+    public static final DeferredItem<@NotNull AbstractBonusItem> ALCHEMIST_ADVANCED_BONUS_ITEM =
+            registerBonus("alchemist_advanced_bonus_item", AlchemistAdvancedBonusItem::new);
 
     public static final DeferredItem<@NotNull AbstractBonusItem> SEED_SCAVENGER_BONUS_ITEM =
             registerBonus("seed_scavenger_bonus_item", SeedScavengerBonusItem::new);
 
-    public static final DeferredItem<@NotNull AbstractBonusItem> BONE_PALM_BONUS_ITEM =
-            registerBonus("bone_palm_bonus_item", BonePalmBonusItem::new);
+    public static final DeferredItem<@NotNull AbstractBonusItem> AUTO_FERTILIZE_BONUS_ITEM =
+            registerBonus("auto_fertilize_bonus_item", AutoFertilizeBonusItem::new);
+
+    public static final DeferredItem<@NotNull AbstractBonusItem> YIELD_BONUS_ITEM =
+            registerBonus("yield_bonus_item", YieldBonusItem::new);
 
     public static final DeferredItem<@NotNull Item> LICH_CRYSTAL =
             register("lich_crystal", LichCrystalItem::new);

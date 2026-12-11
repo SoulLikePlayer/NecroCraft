@@ -6,5 +6,7 @@ public enum MinionPermission {
     AUTO_FERTILIZE,
     SEED_SCAVENGING,
 
+    DOUBLE_DROPS,
+
     USE_ADVANCED_METHOD_FOR_PROFESSION
 }

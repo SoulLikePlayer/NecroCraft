@@ -9,6 +9,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.MinionPermission;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -28,13 +29,6 @@ import java.util.function.Predicate;
  * permission or a profession level is its {@code usableBy} predicate (see redstone/gunpowder and inversion).
  */
 public final class BrewRules {
-    /**
-     * Whether fermented spider eye (corruption: speed -&gt; slowness, healing -&gt; harming...)
-     * may be used on finished effect potions. Off by default: it would silently invert a potion
-     * the owner meant to keep. Replace by a permission check in the {@link #RULES} entry when it exists.
-     */
-    public static final boolean ALLOW_INVERSION = false;
-
     public enum Role { BASE, EFFECT, MODIFIER, INVERSION }
 
     public enum Stage { WATER, BASE_POTION, EFFECT_POTION }
@@ -51,11 +45,13 @@ public final class BrewRules {
     /** First match wins. Anything that matches nothing is an {@link Role#EFFECT} ingredient. */
     private static final List<IngredientRule> RULES = List.of(
             rule(Items.NETHER_WART, Role.BASE, 0, ANYONE),
-            rule(Items.GLOWSTONE_DUST, Role.MODIFIER, 0, ANYONE),
+
+            rule(Items.GUNPOWDER, Role.MODIFIER, 0, AbstractMinion::hasAdvancedJob),
             rule(Items.REDSTONE, Role.MODIFIER, 1, AbstractMinion::hasAdvancedJob),
-            rule(Items.GUNPOWDER, Role.MODIFIER, 2, AbstractMinion::hasAdvancedJob),
-            rule(Items.DRAGON_BREATH, Role.MODIFIER, 3, ANYONE),
-            rule(Items.FERMENTED_SPIDER_EYE, Role.INVERSION, 4, m -> ALLOW_INVERSION));
+            rule(Items.GLOWSTONE_DUST, Role.MODIFIER, 2, AbstractMinion::hasAdvancedJob),
+            rule(Items.DRAGON_BREATH, Role.MODIFIER, 3, AbstractMinion::hasAdvancedJob),
+            
+            rule(Items.FERMENTED_SPIDER_EYE, Role.INVERSION, 4, AbstractMinion::hasAdvancedJob));
 
     private static final IngredientRule EFFECT_INGREDIENT = new IngredientRule(s -> true, Role.EFFECT, 0, ANYONE);
 

@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.necrocraft.util.DropBonus;
 import net.necrocraft.util.FarmingUtil;
 import net.necrocraft.world.entity.minion.AbstractMinion;
 import net.necrocraft.world.entity.minion.MinionPermission;
@@ -107,7 +108,8 @@ public final class FarmActions {
 
         ItemStack tool = FarmPlanner.bestHarvestTool(level, minion);
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        List<ItemStack> drops = Block.getDrops(state, level, pos, blockEntity, minion, tool);
+        List<ItemStack> drops = DropBonus.apply(minion,
+                Block.getDrops(state, level, pos, blockEntity, minion, tool));
 
         level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
         level.removeBlock(pos, false);

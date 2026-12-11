@@ -27,7 +27,7 @@ public final class ModMemoryModules {
     public static final DeferredHolder<@NotNull MemoryModuleType<?>, @NotNull MemoryModuleType<LivingEntity>> OWNER_VICTIM =
             MEMORY_MODULES.register("owner_victim", () -> new MemoryModuleType<>(Optional.empty()));
 
-    public static final DeferredHolder<@NotNull MemoryModuleType<?>, @NotNull MemoryModuleType<LivingEntity>> HUNT_PREY =
+    public static final DeferredHolder<@NotNull MemoryModuleType<?>, @NotNull MemoryModuleType<@NotNull LivingEntity>> HUNT_PREY =
             MEMORY_MODULES.register("hunt_prey", () -> new MemoryModuleType<>(Optional.empty()));
 
     public static final DeferredHolder<@NotNull MemoryModuleType<?>, @NotNull MemoryModuleType<Unit>> WORKING =

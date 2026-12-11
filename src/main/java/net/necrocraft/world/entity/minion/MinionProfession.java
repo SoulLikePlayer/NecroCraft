@@ -1,7 +1,6 @@
 package net.necrocraft.world.entity.minion;
 
 import net.minecraft.resources.Identifier;
-import net.necrocraft.core.NecroCraft;
 
 import javax.annotation.Nullable;
 

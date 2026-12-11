@@ -78,10 +78,10 @@ public class ModItemGroups {
                     ModItems.POST_MORTEM_EXPLOSION_BONUS_ITEM,
                     ModItems.NETHERIFIED_BONE_BONUS_ITEM,
                     ModItems.SOUL_GENERATOR_BONUS_ITEM,
-
                     ModItems.STORAGE_BONUS_ITEM,
                     ModItems.TRIAL_VAULT_BONUS_ITEM,
                     ModItems.CYCLE_OF_NEMESIS_BONUS_ITEM,
+                    ModItems.YIELD_BONUS_ITEM,
 
                     ModItems.HUNTER_BONUS_ITEM,
 
@@ -91,11 +91,11 @@ public class ModItemGroups {
                     ModItems.AUTO_PLANTER_BONUS_ITEM,
                     ModItems.AUTO_TILLER_BONUS_ITEM,
                     ModItems.SEED_SCAVENGER_BONUS_ITEM,
-                    ModItems.BONE_PALM_BONUS_ITEM,
+                    ModItems.AUTO_FERTILIZE_BONUS_ITEM,
 
                     ModItems.ALCHEMIST_BONUS_ITEM,
                     ModItems.ALCHEMIST_BRAIN_BONUS_ITEM,
-                    ModItems.ALCHEMIST_AWAKENING_BONUS_ITEM,
+                    ModItems.ALCHEMIST_ADVANCED_BONUS_ITEM,
 
                     ModItems.TRIDENT_SHARD_BONUS_ITEM,
                     ModItems.ZOMBIE_NAUTILUS_SHELL_BONUS_ITEM,

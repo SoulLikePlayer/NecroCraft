@@ -33,7 +33,7 @@ public class HuntPreySensor extends Sensor<@NotNull AbstractMinion> {
     }
 
     @Override
-    public Set<MemoryModuleType<?>> requires() {
+    public @NotNull Set<MemoryModuleType<?>> requires() {
         return Set.of(ModMemoryModules.HUNT_PREY.get());
     }
 
