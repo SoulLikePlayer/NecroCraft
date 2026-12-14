@@ -67,6 +67,9 @@ public class ModItems{
     public static final DeferredItem<@NotNull Item> NECROTIC_POWDER =
             register("necrotic_powder", Item::new);
 
+    public static final DeferredItem<@NotNull Item> BRAIN =
+            register("brain", Item::new);
+
     public static final DeferredItem<@NotNull Item> NEMESIS_SHARD =
             register("nemesis_shard", NemesisShard::new);
 

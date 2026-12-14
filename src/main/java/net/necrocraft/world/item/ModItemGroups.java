@@ -28,6 +28,8 @@ public class ModItemGroups {
                     ModItems.NEMESIS_SHARD,
                     ModItems.NECROTIC_APPLE,
 
+                    ModItems.BRAIN,
+
                     ModItems.SOUL_CARVING_TABLE,
 
                     ModItems.PARCHED_BONE_BONUS_ITEM,

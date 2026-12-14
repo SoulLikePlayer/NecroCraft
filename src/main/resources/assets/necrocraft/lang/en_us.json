@@ -5,6 +5,7 @@
 
   "item.necrocraft.necrotic_shard": "Necrotic Shard",
   "item.necrocraft.necrotic_powder": "Necrotic Powder",
+  "item.necrocraft.brain": "Brain",
   "item.necrocraft.nemesis_shard": "Nemesis Shard",
   "item.necrocraft.soul_totem": "Soul Totem",
   "item.necrocraft.obedience_scepter": "Obedience Scepter",
@@ -47,6 +48,9 @@
   "item.necrocraft.soul_generator_bonus_item": "Soul Generator",
   "item.necrocraft.cycle_nemesis_bonus_item": "Cycle Of Nemesis",
 
+  "item.necrocraft.alchemist_brain_bonus_item": "Alchemist Brain",
+  "item.necrocraft.alchemist_advanced_bonus_item": "Awakened Alchemist Spirit",
+
   "item.necrocraft.mummy_wrapping_bonus_item": "Mummy Wrapping",
 
   "item.necrocraft.trident_shard_bonus_item": "Trident Shard",
@@ -67,9 +71,10 @@
 
   "item.necrocraft.post_mortem_explosion_bonus_item": "Explosif Flesh",
 
-  "item.necrocraft.hunter_bonus_item": "Hunter Instinct",
-  "item.necrocraft.slayer_bonus_item": "Slayer Instinct",
-  "item.necrocraft.farmer_bonus_item": "Farmer Instinct",
+  "item.necrocraft.hunter_bonus_item": "Hunter Soul",
+  "item.necrocraft.slayer_bonus_item": "Slayer Soul",
+  "item.necrocraft.farmer_bonus_item": "Farmer Soul",
+  "item.necrocraft.alchemist_bonus_item": "Alchemist Soul",
 
   "block.necrocraft.soul_carving_block": "Soul Carving Table",
 
