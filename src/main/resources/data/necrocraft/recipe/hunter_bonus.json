@@ -1,0 +1,6 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "#minecraft:swords",
+  "offerings": [ { "ingredient": "necrocraft:necrotic_shard", "count": 8 } ],
+  "result": { "id": "necrocraft:hunter_bonus_item" }
+}

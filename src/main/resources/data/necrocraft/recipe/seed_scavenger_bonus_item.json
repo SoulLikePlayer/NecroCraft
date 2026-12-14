@@ -1,0 +1,9 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "minecraft:composter",
+  "offerings": [
+    { "ingredient": "necrocraft:necrotic_shard", "count": 4 },
+    { "ingredient": "minecraft:wheat_seeds", "count": 4 }
+  ],
+  "result": { "id": "necrocraft:seed_scavenger_bonus_item" }
+}

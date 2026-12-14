@@ -9,6 +9,7 @@ import net.necrocraft.client.gui.screens.inventory.MinionInventoryScreen;
 import net.necrocraft.client.model.minion.FarmerHatModel;
 import net.necrocraft.client.model.monster.zombie.ShriekerModel;
 import net.necrocraft.client.particles.NemesisSoulParticle;
+import net.necrocraft.client.renderer.ItemHolderRenderer;
 import net.necrocraft.client.renderer.entity.*;
 import net.necrocraft.client.renderer.entity.state.SkeletonMinionRenderState;
 import net.necrocraft.core.NecroCraft;
@@ -17,6 +18,9 @@ import net.necrocraft.world.inventory.CarvingMenu;
 import net.necrocraft.world.inventory.MinionInventoryMenu;
 import net.necrocraft.world.inventory.ModMenuTypes;
 import net.necrocraft.world.level.block.SoulCarvingTableBlock;
+import net.necrocraft.world.level.block.entity.AltarBlockEntity;
+import net.necrocraft.world.level.block.entity.ModBlockEntities;
+import net.necrocraft.world.level.block.entity.PedestalBlockEntity;
 import net.necrocraft.world.particle.ModParticles;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -37,6 +41,12 @@ import static net.necrocraft.world.entity.ModEntity.*;
 public class NecroCraftClient {
     public NecroCraftClient(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.PEDESTAL.get(), ItemHolderRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ALTAR.get(), ItemHolderRenderer::new);
     }
 
     @SubscribeEvent

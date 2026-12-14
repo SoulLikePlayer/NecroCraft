@@ -31,6 +31,8 @@ public class ModItemGroups {
                     ModItems.BRAIN,
 
                     ModItems.SOUL_CARVING_TABLE,
+                    ModItems.ALTAR_BLOCK,
+                    ModItems.PEDESTAL_BLOCK,
 
                     ModItems.PARCHED_BONE_BONUS_ITEM,
                     ModItems.DEHYDRATED_ROTTEN_FLESH_BONUS_ITEM,

@@ -1,0 +1,9 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "minecraft:brewing_stand",
+  "offerings": [
+    { "ingredient": "necrocraft:necrotic_shard", "count": 4 },
+    { "ingredient": "minecraft:glass_bottle", "count": 4 }
+  ],
+  "result": { "id": "necrocraft:alchemist_bonus_item" }
+}

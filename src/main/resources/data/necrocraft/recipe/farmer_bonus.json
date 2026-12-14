@@ -1,0 +1,6 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "#minecraft:hoes",
+  "offerings": [ { "ingredient": "necrocraft:necrotic_shard", "count": 8 } ],
+  "result": { "id": "necrocraft:farmer_bonus_item" }
+}

@@ -306,4 +306,10 @@ public class ModItems{
 
     public static final DeferredItem<@NotNull BlockItem> SOUL_CARVING_TABLE =
             ITEMS.registerSimpleBlockItem(ModBlock.SOUL_CARVING_TABLE_BLOCK);
+
+    public static final DeferredItem<@NotNull BlockItem> PEDESTAL_BLOCK =
+            ITEMS.registerSimpleBlockItem(ModBlock.PEDESTAL_BLOCK);
+
+    public static final DeferredItem<@NotNull BlockItem> ALTAR_BLOCK =
+            ITEMS.registerSimpleBlockItem(ModBlock.RITUAL_ALTAR_BLOCK);
 }

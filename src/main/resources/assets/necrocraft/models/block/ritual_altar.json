@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "necrocraft:block/altar_side",
+    "side": "necrocraft:block/altar_side",
+    "top": "necrocraft:block/altar_top"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0], "to": [16, 12, 16],
+      "faces": {
+        "down":  { "texture": "#side", "cullface": "down" },
+        "up":    { "texture": "#top" },
+        "north": { "texture": "#side", "uv": [0, 0, 16, 12], "cullface": "north" },
+        "south": { "texture": "#side", "uv": [0, 0, 16, 12], "cullface": "south" },
+        "west":  { "texture": "#side", "uv": [0, 0, 16, 12], "cullface": "west" },
+        "east":  { "texture": "#side", "uv": [0, 0, 16, 12], "cullface": "east" }
+      }
+    }
+  ]
+}

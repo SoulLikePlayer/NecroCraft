@@ -1,0 +1,9 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "minecraft:chest",
+  "offerings": [
+    { "ingredient": "necrocraft:necrotic_shard", "count": 4 },
+    { "ingredient": "minecraft:leather", "count": 4 }
+  ],
+  "result": { "id": "necrocraft:storage_bonus_item" }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "minecraft:bone_block",
+  "offerings": [
+    { "ingredient": "necrocraft:necrotic_shard", "count": 4 },
+    { "ingredient": "minecraft:bone_meal", "count": 4 }
+  ],
+  "result": { "id": "necrocraft:auto_fertilize_bonus_item" }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "minecraft:rotten_flesh",
+  "offerings": [
+    { "ingredient": "necrocraft:necrotic_shard", "count": 4 },
+    { "ingredient": "minecraft:iron_ingot", "count": 4 }
+  ],
+  "result": { "id": "necrocraft:solid_skin_bonus_item" }
+}

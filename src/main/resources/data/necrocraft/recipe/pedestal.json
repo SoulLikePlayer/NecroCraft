@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "#minecraft:wool_carpets",
+    "S": "minecraft:soul_sand"
+  },
+  "pattern": [
+    " C ",
+    " S ",
+    "SSS"
+  ],
+  "result": {
+    "id": "necrocraft:pedestal",
+    "count": 2
+  }
+}

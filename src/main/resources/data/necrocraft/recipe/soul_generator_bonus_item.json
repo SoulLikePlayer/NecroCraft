@@ -1,0 +1,9 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "necrocraft:soul_totem",
+  "offerings": [
+    { "ingredient": "necrocraft:necrotic_shard", "count": 4 },
+    { "ingredient": "minecraft:soul_sand", "count": 4 }
+  ],
+  "result": { "id": "necrocraft:soul_generator_bonus_item" }
+}
