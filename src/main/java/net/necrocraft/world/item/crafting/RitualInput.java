@@ -5,7 +5,7 @@ import net.minecraft.world.item.crafting.RecipeInput;
 
 import java.util.List;
 
-public record RitualInput(ItemStack center, List<ItemStack> offerings) implements RecipeInput {
+public record RitualInput(ItemStack center, List<ItemStack> offerings, boolean awakened) implements RecipeInput {
     @Override
     public ItemStack getItem(int index) {
         return index == 0 ? center : offerings.get(index - 1);

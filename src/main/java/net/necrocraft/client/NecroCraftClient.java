@@ -70,8 +70,6 @@ public class NecroCraftClient {
         event.registerEntityRenderer(SHRIEKER.get(), ShriekerRenderer::new);
 
         event.registerEntityRenderer(MIRAGE.get(), MirageRenderer::new);
-
-        event.registerEntityRenderer(LICH_CRYSTAL.get(), LichCrystalRenderer::new);
     }
 
     @SubscribeEvent

@@ -92,8 +92,7 @@ public class SoulOfUndeadModEvent {
 
         if(item.is(Items.GOLDEN_APPLE)
                 && entity.hasEffect(MobEffects.WEAKNESS)
-                && entity.hasEffect(ModMobEffects.SOUL_OF_UNDEAD)
-                && !entity.hasEffect(ModMobEffects.POWER_OF_NECROMANCER)){
+                && entity.hasEffect(ModMobEffects.SOUL_OF_UNDEAD)){
 
             if(entity instanceof ServerPlayer player){
                 AdvancementUtil.grant(player, "dont_repeat_this_mistake");
@@ -183,9 +182,6 @@ public class SoulOfUndeadModEvent {
     }
 
     private static boolean isProtectedEffect(LivingEntity entity, Holder<@NotNull MobEffect> effect) {
-        if (effect.is(ModMobEffects.POWER_OF_NECROMANCER)) return true;
-
-        return effect.is(ModMobEffects.SOUL_OF_UNDEAD)
-                && entity.hasEffect(ModMobEffects.POWER_OF_NECROMANCER);
+        return effect.is(ModMobEffects.SOUL_OF_UNDEAD);
     }
 }

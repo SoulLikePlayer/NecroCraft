@@ -19,6 +19,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.util.RecipeMatcher;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,7 @@ import java.util.List;
 public record PedestalRitualRecipe(
         Ingredient center,
         List<Offering> offerings,
+        boolean awakening,
         ItemStackTemplate result,
         boolean keepCenterComponents
 ) implements Recipe<RitualInput> {
@@ -48,13 +50,15 @@ public record PedestalRitualRecipe(
     public static final MapCodec<PedestalRitualRecipe> CODEC = RecordCodecBuilder.<PedestalRitualRecipe>mapCodec(i -> i.group(
             Ingredient.CODEC.fieldOf("center").forGetter(PedestalRitualRecipe::center),
             Offering.CODEC.listOf(1, MAX_OFFERINGS).fieldOf("offerings").forGetter(PedestalRitualRecipe::offerings),
+            Codec.BOOL.optionalFieldOf("awakening", false).forGetter(PedestalRitualRecipe::awakening),
             ItemStackTemplate.CODEC.fieldOf("result").forGetter(PedestalRitualRecipe::result),
             Codec.BOOL.optionalFieldOf("keep_center_components", false).forGetter(PedestalRitualRecipe::keepCenterComponents)
     ).apply(i, PedestalRitualRecipe::new)).validate(PedestalRitualRecipe::validate);
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, PedestalRitualRecipe> STREAM_CODEC = StreamCodec.composite(
+    public static final StreamCodec<@NotNull RegistryFriendlyByteBuf, @NotNull PedestalRitualRecipe> STREAM_CODEC = StreamCodec.composite(
             Ingredient.CONTENTS_STREAM_CODEC, PedestalRitualRecipe::center,
             Offering.STREAM_CODEC.apply(ByteBufCodecs.list()), PedestalRitualRecipe::offerings,
+            ByteBufCodecs.BOOL, PedestalRitualRecipe::awakening,
             ItemStackTemplate.STREAM_CODEC, PedestalRitualRecipe::result,
             ByteBufCodecs.BOOL, PedestalRitualRecipe::keepCenterComponents,
             PedestalRitualRecipe::new
@@ -70,6 +74,7 @@ public record PedestalRitualRecipe(
 
     @Override
     public boolean matches(RitualInput input, Level level) {
+        if (awakening && !input.awakened()) return false;
         if (!center.test(input.center())) return false;
         return RecipeMatcher.findMatches(input.offerings(), flatten()) != null;
     }

@@ -301,9 +301,6 @@ public class ModItems{
     public static final DeferredItem<@NotNull AbstractBonusItem> YIELD_BONUS_ITEM =
             registerBonus("yield_bonus_item", YieldBonusItem::new);
 
-    public static final DeferredItem<@NotNull Item> LICH_CRYSTAL =
-            register("lich_crystal", LichCrystalItem::new);
-
     public static final DeferredItem<@NotNull BlockItem> SOUL_CARVING_TABLE =
             ITEMS.registerSimpleBlockItem(ModBlock.SOUL_CARVING_TABLE_BLOCK);
 
