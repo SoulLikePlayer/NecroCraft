@@ -22,7 +22,11 @@ public class AlchemistAdvancedBonusItem extends AbstractBonusItem {
 
     @Override
     public Set<MinionPermission> getPermissions() {
-        return EnumSet.of(MinionPermission.USE_ADVANCED_METHOD_FOR_PROFESSION, MinionPermission.CAN_BREWING_SUPERIOR_POTION);
+        return EnumSet.of(MinionPermission.USE_ADVANCED_METHOD_FOR_PROFESSION,
+                MinionPermission.CAN_BREWING_SUPERIOR_POTION,
+                MinionPermission.CAN_BREWING_LINGERING_POTION,
+                MinionPermission.CAN_BREWING_SPLASH_POTION,
+                MinionPermission.CAN_BREWING_INVERTED_POTION);
     }
 
     @Override
@@ -31,7 +35,5 @@ public class AlchemistAdvancedBonusItem extends AbstractBonusItem {
     }
 
     @Override
-    public void applyEffectes(@NotNull AbstractMinion minion) {
-
-    }
+    public void applyEffectes(@NotNull AbstractMinion minion) {}
 }

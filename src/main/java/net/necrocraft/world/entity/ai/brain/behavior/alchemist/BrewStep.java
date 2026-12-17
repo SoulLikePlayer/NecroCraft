@@ -134,13 +134,15 @@ public enum BrewStep {
     };
 
     private static final BrewStep[] ORDER = values();
-    private static final boolean DEBUG = true;
     private static final Logger LOGGER = LogUtils.getLogger();
 
+    /** Whether this step is relevant for the snapshot. Must not modify anything. */
     abstract boolean applies(BrewContext context);
 
+    /** Does the step. @return {@code true} if the stand or the inventory changed */
     abstract boolean run(BrewContext context);
 
+    /** First step in declaration order that applies, or {@code null}. */
     static @Nullable BrewStep next(BrewContext context) {
         for (BrewStep step : ORDER) {
             if (step.applies(context)) {
@@ -157,25 +159,19 @@ public enum BrewStep {
 
     /**
      * Executes {@link #next} on the stand at {@code pos}. Called once the minion is in range.
-     *
-     * @return {@code true} if something was done
      */
-    public static boolean perform(ServerLevel level, AbstractMinion minion, BlockPos pos) {
+    public static void perform(ServerLevel level, AbstractMinion minion, BlockPos pos) {
         if (!(level.getBlockEntity(pos) instanceof BrewingStandBlockEntity stand)) {
-            return false;
+            return;
         }
         BrewContext context = new BrewContext(level, minion, stand);
         BrewStep step = next(context);
-        if (DEBUG) {
-            LOGGER.info("[Alchemist] {} at {} | bottle={} | ingredient={} | fuel={}",
-                    step, pos, describe(context.bottle), describe(context.ingredient), describe(context.fuel));
-        }
+
         if (step == null || !step.run(context)) {
-            return false;
+            return;
         }
         stand.setChanged();
         minion.swing(InteractionHand.MAIN_HAND);
-        return true;
     }
 
     private static ItemStack takeWaterBottle(AbstractMinion minion) {

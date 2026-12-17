@@ -7,14 +7,18 @@ import net.necrocraft.world.entity.ai.brain.behavior.AbstractWorkBehavior;
 import net.necrocraft.world.entity.minion.AbstractMinion;
 
 /**
- * The whole alchemist work loop in one behavior (replaces {@code BrewPotionsBehavior}): walk to the
- * best station and do <b>one</b> step per visit. Between two steps vanilla brews on its own; a stand
- * that is brewing has no applicable {@link BrewStep}, so it is simply not a target until it is done.
+ * The whole alchemist work loop in one behavior: walk to the best target and do <b>one</b> action per
+ * visit. Between two visits vanilla brews on its own; a brewing stand has no applicable step
+ * (apart from refueling), so it is not a target.
  * <p>
- * What the minion may do is decided by {@link AlchemistTask#allowed}; nothing is kept here.
+ * Rights are decided by the permissions of {@link AlchemistTask}; nothing is kept here.
  */
 public class AlchemistWorkBehavior extends AbstractWorkBehavior {
 
+    /**
+     * @param speedModifier    speed multiplier while walking to the target
+     * @param horizontalRadius target search radius, in blocks
+     */
     public AlchemistWorkBehavior(double speedModifier, int horizontalRadius) {
         super(speedModifier, horizontalRadius, AlchemistTask.MAX_VERTICAL_RADIUS);
     }

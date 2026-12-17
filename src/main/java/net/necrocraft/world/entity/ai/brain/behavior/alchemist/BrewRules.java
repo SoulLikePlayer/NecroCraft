@@ -13,60 +13,62 @@ import net.necrocraft.world.entity.minion.MinionPermission;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
-import java.util.function.Predicate;
 
 /**
- * Everything the alchemist knows about <i>which ingredient goes where</i>, as data.
+ * Which ingredient goes where, and which permission it needs, as data.
  * <p>
- * The recipes themselves always come from {@link PotionBrewing} (so other mods' recipes work);
- * this class only decides which ingredients the minion is willing and allowed to use, per stage:
+ * The recipes always come from {@link PotionBrewing} (so other mods' recipes work);
+ * this class only decides what the minion may use, per stage:
  * <ol>
- *     <li>water bottle: only the <i>base</i> (nether wart),</li>
- *     <li>awkward/mundane/thick potion: only an <i>effect</i> ingredient (anything not listed in {@link #RULES}),</li>
- *     <li>effect potion: <i>modifiers</i> by rank (glowstone, redstone, gunpowder, dragon's breath).</li>
+ *     <li>water bottle: the base (nether wart),</li>
+ *     <li>awkward/mundane/thick potion: an effect ingredient (anything not listed in {@code RULES}),</li>
+ *     <li>effect potion: modifiers by rank, then inversion.</li>
  * </ol>
- * <b>To evolve</b>: a new special ingredient is one line in {@link #RULES}; gating an ingredient behind a
- * permission or a profession level is its {@code usableBy} predicate (see redstone/gunpowder and inversion).
+ * <table>
+ *     <caption>Permission per ingredient</caption>
+ *     <tr><th>Ingredient</th><th>Permission</th></tr>
+ *     <tr><td>nether wart, effect ingredients</td><td>{@code CAN_BREW}</td></tr>
+ *     <tr><td>redstone, glowstone</td><td>{@code CAN_BREWING_SUPERIOR_POTION}</td></tr>
+ *     <tr><td>gunpowder</td><td>{@code CAN_BREWING_SPLASH_POTION}</td></tr>
+ *     <tr><td>dragon's breath</td><td>{@code CAN_BREWING_LINGERING_POTION}</td></tr>
+ *     <tr><td>fermented spider eye</td><td>{@code CAN_BREWING_INVERTED_POTION}</td></tr>
+ * </table>
+ * A new special ingredient is one line in {@code RULES}.
  */
 public final class BrewRules {
+    /** Role of an ingredient in the brewing chain. */
     public enum Role { BASE, EFFECT, MODIFIER, INVERSION }
 
+    /** Progress of a bottle. */
     public enum Stage { WATER, BASE_POTION, EFFECT_POTION }
 
     /**
-     * @param rank     lower = applied first; only meaningful between modifiers
-     * @param usableBy per-minion gate (advanced job, permission...)
+     * @param rank       lower = applied first; only meaningful within a stage
+     * @param permission permission required to use the ingredient
      */
-    private record IngredientRule(Predicate<ItemStack> matches, Role role, int rank,
-                                  Predicate<AbstractMinion> usableBy) { }
+    private record IngredientRule(Item item, Role role, int rank, MinionPermission permission) { }
 
-    private static final Predicate<AbstractMinion> ANYONE = m -> true;
-    private static final Predicate<AbstractMinion> SUPERIOR_BREWER = m ->
-            m.hasAdvancedJob() && m.hasPermission(MinionPermission.CAN_BREWING_SUPERIOR_POTION);
-
-    /** First match wins. Anything that matches nothing is an {@link Role#EFFECT} ingredient. */
+    /** First match wins; anything else is a {@link Role#EFFECT} ingredient. */
     private static final List<IngredientRule> RULES = List.of(
-            rule(Items.NETHER_WART, Role.BASE, 0, ANYONE),
+            new IngredientRule(Items.NETHER_WART, Role.BASE, 0, MinionPermission.CAN_BREW),
 
-            rule(Items.GUNPOWDER, Role.MODIFIER, 0, SUPERIOR_BREWER),
-            rule(Items.REDSTONE, Role.MODIFIER, 1, SUPERIOR_BREWER),
-            rule(Items.GLOWSTONE_DUST, Role.MODIFIER, 2, SUPERIOR_BREWER),
-            rule(Items.DRAGON_BREATH, Role.MODIFIER, 3, SUPERIOR_BREWER),
-            
-            rule(Items.FERMENTED_SPIDER_EYE, Role.INVERSION, 4, SUPERIOR_BREWER));
+            new IngredientRule(Items.GUNPOWDER, Role.MODIFIER, 0, MinionPermission.CAN_BREWING_SPLASH_POTION),
+            new IngredientRule(Items.REDSTONE, Role.MODIFIER, 1, MinionPermission.CAN_BREWING_SUPERIOR_POTION),
+            new IngredientRule(Items.GLOWSTONE_DUST, Role.MODIFIER, 2, MinionPermission.CAN_BREWING_SUPERIOR_POTION),
+            new IngredientRule(Items.DRAGON_BREATH, Role.MODIFIER, 3, MinionPermission.CAN_BREWING_LINGERING_POTION),
 
-    private static final IngredientRule EFFECT_INGREDIENT = new IngredientRule(s -> true, Role.EFFECT, 0, ANYONE);
+            new IngredientRule(Items.FERMENTED_SPIDER_EYE, Role.INVERSION, 4, MinionPermission.CAN_BREWING_INVERTED_POTION));
+
+    /** Fallback rule; its {@code item} is never compared. */
+    private static final IngredientRule EFFECT_INGREDIENT =
+            new IngredientRule(Items.AIR, Role.EFFECT, 0, MinionPermission.CAN_BREW);
 
     private BrewRules() {
     }
 
-    private static IngredientRule rule(Item item, Role role, int rank, Predicate<AbstractMinion> usableBy) {
-        return new IngredientRule(stack -> stack.is(item), role, rank, usableBy);
-    }
-
     private static IngredientRule ruleOf(ItemStack stack) {
         for (IngredientRule rule : RULES) {
-            if (rule.matches().test(stack)) {
+            if (stack.is(rule.item())) {
                 return rule;
             }
         }
@@ -87,7 +89,7 @@ public final class BrewRules {
 
     /**
      * Picks the next ingredient slot in the minion's inventory for {@code bottle}, or -1.
-     * Candidates are filtered by role (what the potion is ready for), by what the minion may use,
+     * Candidates are filtered by role (what the potion is ready for), by the minion's permissions,
      * then by rank, then by inventory order.
      */
     static int pickIngredientSlot(PotionBrewing brewing, AbstractMinion minion, ItemStack bottle) {
@@ -103,7 +105,7 @@ public final class BrewRules {
                 continue;
             }
             IngredientRule rule = ruleOf(stack);
-            if (!roleAllowedAt(stage, rule.role()) || !rule.usableBy().test(minion) || !brewing.hasMix(bottle, stack)) {
+            if (!roleAllowedAt(stage, rule.role()) || !minion.hasPermission(rule.permission()) || !brewing.hasMix(bottle, stack)) {
                 continue;
             }
             if (rule.rank() < bestRank) {
@@ -133,7 +135,7 @@ public final class BrewRules {
                 continue;
             }
             IngredientRule rule = ruleOf(stack);
-            if (!rule.usableBy().test(minion)) {
+            if (!minion.hasPermission(rule.permission())) {
                 continue;
             }
             if (rule.role() == Role.BASE && brewing.hasMix(water, stack)) {
@@ -145,6 +147,7 @@ public final class BrewRules {
         return hasWater && hasBase && hasEffect;
     }
 
+    /** Stage of the bottle, or {@code null} if the stack is not a potion. */
     public static @Nullable Stage stageOf(ItemStack potion) {
         PotionContents contents = potion.get(DataComponents.POTION_CONTENTS);
         if (contents == null) {

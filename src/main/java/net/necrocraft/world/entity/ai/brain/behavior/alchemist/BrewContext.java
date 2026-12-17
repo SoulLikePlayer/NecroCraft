@@ -35,6 +35,7 @@ final class BrewContext {
     private Boolean canStart;
     private int pickSlot = UNSET;
 
+    /** Reads the stand and the minion's inventory; modifies neither. */
     BrewContext(Level level, AbstractMinion minion, BrewingStandBlockEntity stand) {
         this.level = level;
         this.minion = minion;
@@ -78,6 +79,7 @@ final class BrewContext {
         return pickSlot;
     }
 
+    /** Cached {@link BrewRules#canStartBatch}. */
     boolean canStartBatch() {
         if (canStart == null) {
             canStart = BrewRules.canStartBatch(level, minion);
