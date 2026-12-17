@@ -242,7 +242,7 @@ public class FetchFromChestBehavior extends Behavior<@NotNull AbstractMinion> {
 
         for (int slot = 0; slot < chest.getContainerSize() && !inventoryFull; slot++) {
             ItemStack stack = chest.getItem(slot);
-            if (stack.isEmpty() || !spec.wanted().test(stack)) {
+            if (stack.isEmpty() || !spec.wanted().test(minion, stack)) {
                 continue;
             }
             Item item = stack.getItem();
@@ -264,7 +264,7 @@ public class FetchFromChestBehavior extends Behavior<@NotNull AbstractMinion> {
         }
         chest.setChanged();
 
-        if (containsWanted(chest, spec)) {
+        if (containsWanted(chest, minion, spec)) {
             memory.markWithSeeds(target, now);
             if (movedTotal == 0) {
                 nextScanTick = now + FULL_INVENTORY_COOLDOWN;
@@ -275,10 +275,10 @@ public class FetchFromChestBehavior extends Behavior<@NotNull AbstractMinion> {
         closeContainer(minion);
     }
 
-    private static boolean containsWanted(Container chest, FetchSpec spec) {
+    private static boolean containsWanted(Container chest, AbstractMinion minion, FetchSpec spec) {
         for (int slot = 0; slot < chest.getContainerSize(); slot++) {
             ItemStack stack = chest.getItem(slot);
-            if (!stack.isEmpty() && spec.wanted().test(stack)) {
+            if (!stack.isEmpty() && spec.wanted().test(minion, stack)) {
                 return true;
             }
         }

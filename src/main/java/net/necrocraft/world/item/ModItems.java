@@ -301,6 +301,12 @@ public class ModItems{
     public static final DeferredItem<@NotNull AbstractBonusItem> YIELD_BONUS_ITEM =
             registerBonus("yield_bonus_item", YieldBonusItem::new);
 
+    public static final DeferredItem<@NotNull AbstractBonusItem> NETHER_WART_FARMER_BONUS_ITEM =
+            registerBonus("nether_wart_farmer_bonus_item", NetherWartFarmerBonusItem::new);
+
+    public static final DeferredItem<@NotNull AbstractBonusItem> FARMER_ADVANCED_BONUS_ITEM =
+            registerBonus("farmer_advanced_bonus_item", FarmerAdvancedBonusItem::new);
+
     public static final DeferredItem<@NotNull BlockItem> SOUL_CARVING_TABLE =
             ITEMS.registerSimpleBlockItem(ModBlock.SOUL_CARVING_TABLE_BLOCK);
 

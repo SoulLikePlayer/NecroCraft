@@ -1,0 +1,9 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "necrocraft:farmer_bonus_item",
+  "offerings": [
+    { "ingredient": "necrocraft:necrotic_shard", "count": 4 },
+    { "ingredient": "minecraft:nether_wart", "count": 4 }
+  ],
+  "result": { "id": "necrocraft:nether_wart_farmer_bonus_item" }
+}

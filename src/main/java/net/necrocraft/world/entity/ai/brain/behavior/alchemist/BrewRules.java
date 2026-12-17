@@ -41,17 +41,19 @@ public final class BrewRules {
                                   Predicate<AbstractMinion> usableBy) { }
 
     private static final Predicate<AbstractMinion> ANYONE = m -> true;
+    private static final Predicate<AbstractMinion> SUPERIOR_BREWER = m ->
+            m.hasAdvancedJob() && m.hasPermission(MinionPermission.CAN_BREWING_SUPERIOR_POTION);
 
     /** First match wins. Anything that matches nothing is an {@link Role#EFFECT} ingredient. */
     private static final List<IngredientRule> RULES = List.of(
             rule(Items.NETHER_WART, Role.BASE, 0, ANYONE),
 
-            rule(Items.GUNPOWDER, Role.MODIFIER, 0, AbstractMinion::hasAdvancedJob),
-            rule(Items.REDSTONE, Role.MODIFIER, 1, AbstractMinion::hasAdvancedJob),
-            rule(Items.GLOWSTONE_DUST, Role.MODIFIER, 2, AbstractMinion::hasAdvancedJob),
-            rule(Items.DRAGON_BREATH, Role.MODIFIER, 3, AbstractMinion::hasAdvancedJob),
+            rule(Items.GUNPOWDER, Role.MODIFIER, 0, SUPERIOR_BREWER),
+            rule(Items.REDSTONE, Role.MODIFIER, 1, SUPERIOR_BREWER),
+            rule(Items.GLOWSTONE_DUST, Role.MODIFIER, 2, SUPERIOR_BREWER),
+            rule(Items.DRAGON_BREATH, Role.MODIFIER, 3, SUPERIOR_BREWER),
             
-            rule(Items.FERMENTED_SPIDER_EYE, Role.INVERSION, 4, AbstractMinion::hasAdvancedJob));
+            rule(Items.FERMENTED_SPIDER_EYE, Role.INVERSION, 4, SUPERIOR_BREWER));
 
     private static final IngredientRule EFFECT_INGREDIENT = new IngredientRule(s -> true, Role.EFFECT, 0, ANYONE);
 

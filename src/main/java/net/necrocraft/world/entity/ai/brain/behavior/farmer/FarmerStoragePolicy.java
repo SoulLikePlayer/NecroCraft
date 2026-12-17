@@ -20,36 +20,63 @@ public final class FarmerStoragePolicy implements JobStoragePolicy {
     private static final int PLANT_VERTICAL_RADIUS = 2;
     private final int workRadius;
 
+    /**
+     * @param workRadius horizontal radius in which planting work is looked for
+     */
     public FarmerStoragePolicy(int workRadius) {
         this.workRadius = workRadius;
     }
 
+    /**
+     * Builds the deposit rule: hoes are always kept, bone meal and plantables only when useful.
+     *
+     * @param level  the minion's level
+     * @param minion the farmer
+     * @return a predicate returning {@code true} for stacks to put in the chest
+     */
     @Override
     public Predicate<ItemStack> depositFilter(ServerLevel level, AbstractMinion minion) {
-        boolean keepBoneMeal = minion.hasPermission(MinionPermission.AUTO_FERTILIZE);
-        boolean keepSeeds = (minion.hasPermission(MinionPermission.AUTO_PLANT)
-                || minion.hasPermission(MinionPermission.AUTO_TILL))
-                && hasPlantingWork(level, minion, workRadius);
+        boolean farmland = FarmActions.usesFarmland(minion);
+        boolean keepBoneMeal = farmland && minion.hasPermission(MinionPermission.AUTO_FERTILIZE);
+        boolean planting = minion.hasPermission(MinionPermission.AUTO_PLANT)
+                || (farmland && minion.hasPermission(MinionPermission.AUTO_TILL));
+        boolean keepPlantables = planting && hasPlantingWork(level, minion, workRadius);
 
         return stack -> {
             if (FarmingUtil.isHoe(stack)) return false;
             if (keepBoneMeal && stack.is(Items.BONE_MEAL)) return false;
-            if (keepSeeds && FarmPlanner.isSeed(stack.getItem())) return false;
-            return true;
+            return !keepPlantables || !FarmActions.isPlantable(minion, stack);
         };
     }
 
+    /**
+     * Remembers a chest that received seeds, if the minion has {@code SEED_SCAVENGING}.
+     *
+     * @param minion    the farmer
+     * @param container the chest position
+     * @param deposited the stack put in the chest
+     * @param now       the current game time
+     */
     @Override
     public void onDeposited(AbstractMinion minion, BlockPos container, ItemStack deposited, long now) {
-        if (minion.hasPermission(MinionPermission.SEED_SCAVENGING) && FarmPlanner.isSeed(deposited.getItem())) {
+        boolean plantable = FarmActions.isPlantable(minion, deposited);
+        if (minion.hasPermission(MinionPermission.SEED_SCAVENGING) && plantable) {
             FarmerFetchSpecs.seedMemory(minion)
                     .markWithSeeds(FetchFromChestBehavior.canonical(minion.level(), container), now);
         }
     }
 
+    /**
+     * @param level      the minion's level
+     * @param minion     the farmer
+     * @param workRadius horizontal search radius
+     * @return {@code true} if a nearby block can be planted or tilled with the current permissions
+     */
     public static boolean hasPlantingWork(ServerLevel level, AbstractMinion minion, int workRadius) {
         boolean plant = minion.hasPermission(MinionPermission.AUTO_PLANT);
-        boolean till = minion.hasPermission(MinionPermission.AUTO_TILL) && FarmPlanner.hasHoe(minion);
+        boolean till = FarmActions.usesFarmland(minion)
+                && minion.hasPermission(MinionPermission.AUTO_TILL) && FarmPlanner.hasHoe(minion);
+
         if (!plant && !till) {
             return false;
         }
@@ -57,7 +84,7 @@ public final class FarmerStoragePolicy implements JobStoragePolicy {
         for (BlockPos pos : BlockPos.betweenClosed(
                 center.offset(-workRadius, -PLANT_VERTICAL_RADIUS, -workRadius),
                 center.offset(workRadius, PLANT_VERTICAL_RADIUS, workRadius))) {
-            if ((plant && FarmActions.canPlant(level, pos)) || (till && FarmActions.canTill(level, pos))) {
+            if ((plant && FarmActions.canPlant(level, minion, pos)) || (till && FarmActions.canTill(level, pos))) {
                 return true;
             }
         }

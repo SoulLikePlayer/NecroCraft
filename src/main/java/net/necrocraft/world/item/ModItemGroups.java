@@ -88,14 +88,15 @@ public class ModItemGroups {
                     ModItems.YIELD_BONUS_ITEM,
 
                     ModItems.HUNTER_BONUS_ITEM,
-
                     ModItems.SLAYER_BONUS_ITEM,
 
                     ModItems.FARMER_BONUS_ITEM,
+                    ModItems.NETHER_WART_FARMER_BONUS_ITEM,
                     ModItems.AUTO_PLANTER_BONUS_ITEM,
                     ModItems.AUTO_TILLER_BONUS_ITEM,
                     ModItems.SEED_SCAVENGER_BONUS_ITEM,
                     ModItems.AUTO_FERTILIZE_BONUS_ITEM,
+                    ModItems.FARMER_ADVANCED_BONUS_ITEM,
 
                     ModItems.ALCHEMIST_BONUS_ITEM,
                     ModItems.ALCHEMIST_BRAIN_BONUS_ITEM,

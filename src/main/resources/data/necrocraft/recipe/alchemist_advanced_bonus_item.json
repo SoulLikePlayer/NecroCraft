@@ -1,0 +1,9 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "necrocraft:alchemist_bonus_item",
+  "offerings": [
+    { "ingredient": "necrocraft:necrotic_powder", "count": 4 },
+    { "ingredient": "minecraft:potion", "count": 4 }
+  ],
+  "result": { "id": "necrocraft:alchemist_advanced_bonus_item" }
+}

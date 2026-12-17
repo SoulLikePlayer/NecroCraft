@@ -7,6 +7,7 @@ import net.necrocraft.world.entity.ai.brain.SeedChestMemory;
 import net.necrocraft.world.entity.minion.AbstractMinion;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 /**
@@ -17,7 +18,7 @@ import java.util.function.Predicate;
  * @param maxPerType max number of each wanted item type taken per visit
  * @param allowed    permission / state check (cheap, evaluated often)
  * @param alreadyHas the minion already carries what it would come for: it does not go
- * @param wanted     is this stack something to take from the chest?
+ * @param wanted     is this stack something this minion should take from the chest? (depends on the minion, e.g. nether wart only)
  * @param hasWork    is there anything around to use the item on? Avoids useless trips
  */
 public record FetchSpec(
@@ -25,7 +26,7 @@ public record FetchSpec(
         int maxPerType,
         Predicate<AbstractMinion> allowed,
         Predicate<AbstractMinion> alreadyHas,
-        Predicate<ItemStack> wanted,
+        BiPredicate<AbstractMinion, ItemStack> wanted,
         WorkCheck hasWork) {
 
     @FunctionalInterface

@@ -6,9 +6,11 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.HashMap;
@@ -87,6 +89,27 @@ public final class FarmingUtil {
         }
         Block block = state.getBlock();
         return block == Blocks.GRASS_BLOCK || block == Blocks.DIRT_PATH;
+    }
+
+    public static boolean isMatureNetherWart(BlockState state) {
+        return state.is(Blocks.NETHER_WART)
+                && state.getValue(NetherWartBlock.AGE) >= NetherWartBlock.MAX_AGE;
+    }
+
+    /**
+     * @param stack          the item stack to check
+     * @param netherWartOnly {@code true} if the minion only handles nether wart
+     *                       (permission ONLY_RECOLT_NETHER_WART)
+     * @return {@code true} if {@code stack} is a seed this minion can plant
+     */
+    public static boolean isWantedSeed(ItemStack stack, boolean netherWartOnly) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (netherWartOnly) {
+            return stack.is(Items.NETHER_WART);
+        }
+        return cropToSeedMap().containsValue(stack.getItem());
     }
 
     private FarmingUtil() {}

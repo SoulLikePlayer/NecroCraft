@@ -7,6 +7,9 @@ import net.necrocraft.world.entity.minion.AbstractMinion;
 import net.necrocraft.world.entity.minion.MinionPermission;
 import org.jspecify.annotations.Nullable;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 /**
  * One farmer job = "am I allowed / equipped to do it?" + "is this block a target?" + "do it".
  * <p>
@@ -14,17 +17,23 @@ import org.jspecify.annotations.Nullable;
  * exactly the order the four former behaviors were registered in. {@link FarmWorkBehavior}
  * picks the best target by {@code (priority, distance)}.
  * <p>
+ * The minion's {@link FarmSpecialty} (nether wart, kelp or regular field) restricts what
+ * {@link FarmActions} plants and harvests; only the field specialty tills and uses bone meal.
+ * <p>
  * Adding a task (e.g. composting) means adding one constant here: no new behavior, no new brain wiring.
  */
 public enum FarmTask {
     TILL(1) {
         @Override
         boolean allowed(AbstractMinion m) {
-            return m.hasPermission(MinionPermission.AUTO_TILL) && FarmPlanner.hasHoe(m);
+            return m.isSedentary()
+                    && m.hasPermission(MinionPermission.AUTO_TILL)
+                    && FarmActions.usesFarmland(m)
+                    && FarmPlanner.hasHoe(m);
         }
 
         @Override
-        boolean canTarget(Level l, BlockPos p) {
+        boolean canTarget(Level l, AbstractMinion m, BlockPos p) {
             return FarmActions.canTill(l, p);
         }
 
@@ -37,12 +46,14 @@ public enum FarmTask {
     PLANT(2) {
         @Override
         boolean allowed(AbstractMinion m) {
-            return m.isSedentary() && m.hasPermission(MinionPermission.AUTO_PLANT) && FarmPlanner.hasAnySeed(m);
+            return m.isSedentary()
+                    && m.hasPermission(MinionPermission.AUTO_PLANT)
+                    && FarmActions.hasPlantable(m);
         }
 
         @Override
-        boolean canTarget(Level l, BlockPos p) {
-            return FarmActions.canPlant(l, p);
+        boolean canTarget(Level l, AbstractMinion m, BlockPos p) {
+            return FarmActions.canPlantNow(l, m, p);
         }
 
         @Override
@@ -58,8 +69,8 @@ public enum FarmTask {
         }
 
         @Override
-        boolean canTarget(Level l, BlockPos p) {
-            return FarmActions.canHarvest(l, p);
+        boolean canTarget(Level l, AbstractMinion m, BlockPos p) {
+            return FarmActions.canHarvest(l, m, p);
         }
 
         @Override
@@ -73,11 +84,12 @@ public enum FarmTask {
         boolean allowed(AbstractMinion m) {
             return m.isSedentary()
                     && m.hasPermission(MinionPermission.AUTO_FERTILIZE)
+                    && FarmActions.usesFarmland(m)
                     && FarmActions.hasBoneMeal(m);
         }
 
         @Override
-        boolean canTarget(Level l, BlockPos p) {
+        boolean canTarget(Level l, AbstractMinion m, BlockPos p) {
             return FarmActions.canFertilize(l, p);
         }
 
@@ -94,18 +106,41 @@ public enum FarmTask {
 
     private final int verticalRadius;
 
+    /**
+     * @param verticalRadius how far above or below the minion this task looks for targets
+     */
     FarmTask(int verticalRadius) {
         this.verticalRadius = verticalRadius;
     }
 
-    /** Cheap, per-tick check: permission + equipment + state. */
+    /**
+     * Checks permissions and equipment, independently of any block.
+     *
+     * @param minion the farmer
+     * @return {@code true} if the minion may currently do this task
+     */
     abstract boolean allowed(AbstractMinion minion);
 
-    /** Is {@code pos} a block this task wants to act on? (position only, no minion) */
-    abstract boolean canTarget(Level level, BlockPos pos);
+    /**
+     * @param level  the level containing the block
+     * @param minion the farmer
+     * @param pos    the candidate block
+     * @return {@code true} if this task wants to act on the block
+     */
+    abstract boolean canTarget(Level level, AbstractMinion minion, BlockPos pos);
 
+    /**
+     * Performs the task.
+     *
+     * @param level  the level containing the block
+     * @param minion the farmer
+     * @param pos    the target block
+     */
     abstract void run(ServerLevel level, AbstractMinion minion, BlockPos pos);
 
+    /**
+     * @return the largest vertical radius among all tasks
+     */
     private static int computeMaxVerticalRadius() {
         int max = 0;
         for (FarmTask task : values()) {
@@ -114,19 +149,35 @@ public enum FarmTask {
         return max;
     }
 
-    public static boolean anyAllowed(AbstractMinion minion) {
+    /**
+     * Evaluates every task once, so a block scan does not re-read the inventory per block.
+     *
+     * @param minion the farmer
+     * @return the allowed tasks, iterated in priority order
+     */
+    public static Set<FarmTask> allowedTasks(AbstractMinion minion) {
+        Set<FarmTask> allowed = EnumSet.noneOf(FarmTask.class);
         for (FarmTask task : ORDER) {
             if (task.allowed(minion)) {
-                return true;
+                allowed.add(task);
             }
         }
-        return false;
+        return allowed;
     }
 
-    public static @Nullable FarmTask at(Level level, AbstractMinion minion, BlockPos pos) {
+    /**
+     * Finds the highest-priority task for a block.
+     *
+     * @param level   the level containing the block
+     * @param minion  the farmer
+     * @param pos     the candidate block
+     * @param allowed the tasks from {@link #allowedTasks}
+     * @return the task to run, or {@code null} if the block is not a target
+     */
+    public static @Nullable FarmTask at(Level level, AbstractMinion minion, BlockPos pos, Set<FarmTask> allowed) {
         int dy = Math.abs(pos.getY() - minion.getBlockY());
-        for (FarmTask task : ORDER) {
-            if (dy <= task.verticalRadius && task.allowed(minion) && task.canTarget(level, pos)) {
+        for (FarmTask task : allowed) {
+            if (dy <= task.verticalRadius && task.canTarget(level, minion, pos)) {
                 return task;
             }
         }
