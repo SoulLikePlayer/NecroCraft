@@ -15,7 +15,8 @@ import java.util.List;
  */
 public final class FarmerFetchSpecs {
     private static final int MAX_PER_SEED_TYPE = 16;
-    private static final int MAX_BONE_MEAL = 32;
+    private static final int MAX_BONE_MEAL = 64;
+    private static final int REFILL_BELOW_BONE_MEAL = 32;
 
     /**
      * Utility class, never instantiated.
@@ -32,20 +33,19 @@ public final class FarmerFetchSpecs {
                         ModMemoryModules.SEED_CHESTS.get(),
                         MAX_PER_SEED_TYPE,
                         m -> m.isSedentary()
-                                && (m.hasPermission(MinionPermission.AUTO_PLANT)
-                                || (FarmActions.usesFarmland(m) && m.hasPermission(MinionPermission.AUTO_TILL))),
+                                && m.hasPermission(MinionPermission.SEED_SCAVENGING),
                         FarmActions::hasPlantable,
                         FarmActions::isPlantable,
-                        FarmerStoragePolicy::hasPlantingWork),
+                        (level, m, radius)-> FarmerStoragePolicy.wantsPlantables(m)),
                 new FetchSpec(
                         ModMemoryModules.BONE_MEAL_CHESTS.get(),
                         MAX_BONE_MEAL,
                         m -> m.isSedentary()
                                 && m.hasPermission(MinionPermission.AUTO_FERTILIZE)
                                 && FarmActions.usesFarmland(m),
-                        FarmActions::hasBoneMeal,
+                        m -> FarmPlanner.countItem(m, Items.BONE_MEAL) >= REFILL_BELOW_BONE_MEAL,
                         (m, stack) -> stack.is(Items.BONE_MEAL),
-                        FarmActions::hasFertilizableCrop));
+                        (level, m, radius) -> true));
     }
 
     /**

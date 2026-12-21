@@ -1,5 +1,6 @@
 package net.necrocraft.world.entity.ai.brain.behavior;
 
+import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Unit;
@@ -272,6 +273,7 @@ public class FetchFromChestBehavior extends Behavior<@NotNull AbstractMinion> {
         } else {
             memory.markEmpty(target, now);
         }
+
         closeContainer(minion);
     }
 

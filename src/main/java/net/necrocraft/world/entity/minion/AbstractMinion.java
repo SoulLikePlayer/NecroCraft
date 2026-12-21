@@ -49,7 +49,6 @@ import net.necrocraft.world.inventory.MinionInventoryMenu;
 import net.necrocraft.world.item.ModItems;
 import net.necrocraft.world.item.bonus.AbstractBonusItem;
 import net.necrocraft.world.item.bonus.BonusTrigger;
-import net.necrocraft.world.item.bonus.BonusType;
 import net.necrocraft.world.item.bonus.BonusUtil;
 import net.neoforged.neoforge.registries.DeferredItem;
 import org.jetbrains.annotations.NotNull;
@@ -183,7 +182,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
                 () -> !this.isSedentary() && this.isHoldingWeapon().equals(WeaponType.SPEAR)));
 
         this.goalSelector.addGoal(8, new GatedGoal(new WaterAvoidingRandomStrollGoal(this, 0.6D), this::getWandering));
-        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(10, new GatedGoal(new LookAtPlayerGoal(this, Player.class, 8.0F), () -> !this.hasPermission(MinionPermission.DONT_LOOK_AT_THE_PLAYER)));
     }
 
     /**
@@ -546,28 +545,6 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
     public void removeBonus(@NotNull Identifier bonusId) {
         this.bonuses.remove(bonusId);
         this.syncProfession();
-    }
-
-    /**
-     * @param bonusId the bonus item identifier to look for
-     * @return {@code true} if this minion currently has {@code bonusId} equipped
-     */
-    public boolean hasBonus(@NotNull Identifier bonusId) {
-        return this.bonuses.contains(bonusId);
-    }
-
-    /**
-     * @param type the bonus type to look for
-     * @return {@code true} if any of this minion's equipped bonuses matches {@code type}
-     */
-    public boolean hasBonusType(@NotNull BonusType type) {
-        for (Identifier bonusId : this.bonuses) {
-            Optional<AbstractBonusItem> bonus = BonusUtil.resolve(bonusId);
-            if (bonus.isPresent() && bonus.get().getBonusTypes() == type) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
@@ -1152,7 +1129,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel level) {
+    protected void customServerAiStep(@NotNull ServerLevel level) {
         ProfilerFiller profiler = Profiler.get();
         profiler.push("minionBrain");
         this.getBrain().tick(level, this);

@@ -27,10 +27,7 @@ import net.necrocraft.world.entity.minion.AbstractMinion;
 import net.neoforged.neoforge.common.FarmlandWaterManager;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.ToIntFunction;
 
 /**
@@ -650,5 +647,18 @@ public final class FarmPlanner {
             }
         }
         return count;
+    }
+
+    /** @return total amount of crop and stem seeds carried */
+    public static int countSeeds(AbstractMinion minion) {
+        Set<Item> seeds = new HashSet<>(FarmingUtil.cropToSeedMap().values());
+        for (StemType type : STEMS) {
+            seeds.add(type.seed());
+        }
+        int total = 0;
+        for (Item seed : seeds) {
+            total += countItem(minion, seed);
+        }
+        return total;
     }
 }

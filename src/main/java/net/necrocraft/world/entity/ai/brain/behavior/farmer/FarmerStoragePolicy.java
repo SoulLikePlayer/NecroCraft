@@ -20,6 +20,8 @@ public final class FarmerStoragePolicy implements JobStoragePolicy {
     private static final int PLANT_VERTICAL_RADIUS = 2;
     private final int workRadius;
 
+    private static final int KEEP_PLANTABLES_MAX = 512;
+
     /**
      * @param workRadius horizontal radius in which planting work is looked for
      */
@@ -38,9 +40,9 @@ public final class FarmerStoragePolicy implements JobStoragePolicy {
     public Predicate<ItemStack> depositFilter(ServerLevel level, AbstractMinion minion) {
         boolean farmland = FarmActions.usesFarmland(minion);
         boolean keepBoneMeal = farmland && minion.hasPermission(MinionPermission.AUTO_FERTILIZE);
-        boolean planting = minion.hasPermission(MinionPermission.AUTO_PLANT)
-                || (farmland && minion.hasPermission(MinionPermission.AUTO_TILL));
-        boolean keepPlantables = planting && hasPlantingWork(level, minion, workRadius);
+        boolean keepPlantables = wantsPlantables(minion)
+                && (FarmActions.plantableCount(minion) <= KEEP_PLANTABLES_MAX
+                || hasPlantingWork(level, minion, workRadius));
 
         return stack -> {
             if (FarmingUtil.isHoe(stack)) return false;
@@ -89,5 +91,10 @@ public final class FarmerStoragePolicy implements JobStoragePolicy {
             }
         }
         return false;
+    }
+
+    public static boolean wantsPlantables(AbstractMinion m) {
+        return m.hasPermission(MinionPermission.AUTO_PLANT)
+                || (FarmActions.usesFarmland(m) && m.hasPermission(MinionPermission.AUTO_TILL));
     }
 }

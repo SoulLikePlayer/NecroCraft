@@ -35,8 +35,10 @@ public class MummyWrappingBonusItem extends AbstractBonusItem {
 
     @Override
     public void applySyncedEffect(@NotNull AbstractMinion minion) {
-        minion.heal(HEAL_AMOUNT_ON_HIT);
-        spawnLifeDrainEffect((ServerLevel) minion.level(), Objects.requireNonNull(minion.getTarget()), minion);
+        if(minion.getTarget() != null) {
+            minion.heal(HEAL_AMOUNT_ON_HIT);
+            spawnLifeDrainEffect((ServerLevel) minion.level(), Objects.requireNonNull(minion.getTarget()), minion);
+        }
     }
 
     public @NotNull BonusTrigger getBonusTrigger(){

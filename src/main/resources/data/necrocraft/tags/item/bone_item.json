@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:bone",
+    "necrocraft:frosty_bone_bonus_item",
+    "necrocraft:poisoned_bone_bonus_item",
+    "necrocraft:echoing_bone_bonus_item",
+    "necrocraft:withered_bone_bonus_item",
+    "necrocraft:parched_bone_bonus_item"
+  ]
+}

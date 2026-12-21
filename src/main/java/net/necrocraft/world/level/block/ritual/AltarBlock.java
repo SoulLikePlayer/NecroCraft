@@ -3,6 +3,7 @@ package net.necrocraft.world.level.block.ritual;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.necrocraft.util.AdvancementUtil;
 import net.necrocraft.world.level.block.entity.AltarBlockEntity;
 import net.necrocraft.world.level.block.entity.ItemHolderBlockEntity;
 import net.necrocraft.world.level.block.entity.ModBlockEntities;
@@ -56,7 +58,10 @@ public class AltarBlock extends ItemHolderBlock {
 
     @Override
     protected void onEmptyHand(ServerLevel level, BlockPos pos, Player player, ItemHolderBlockEntity be) {
-        if (!player.isShiftKeyDown() && be instanceof AltarBlockEntity altar && altar.tryStartRitual(level)) {
+        if (!player.isShiftKeyDown() && be instanceof AltarBlockEntity altar && altar.tryStartRitual(level, player)) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                AdvancementUtil.grant(serverPlayer, "first_pact");
+            }
             return;
         }
         super.onEmptyHand(level, pos, player, be);

@@ -1,0 +1,10 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "necrocraft:necrotic_shard",
+  "offerings": [
+    { "ingredient": "necrocraft:necrotic_shard", "count": 4 },
+    { "ingredient": "necrocraft:necrotic_powder", "count": 4 }
+  ],
+  "result": { "id": "necrocraft:phylactery_shard" },
+  "soul": 50
+}

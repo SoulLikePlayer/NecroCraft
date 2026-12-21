@@ -67,6 +67,12 @@ public class ModItems{
     public static final DeferredItem<@NotNull Item> NECROTIC_POWDER =
             register("necrotic_powder", Item::new);
 
+    public static final DeferredItem<@NotNull Item> PHYLACTERY_SHARD =
+            register("phylactery_shard", Item::new);
+
+    public static final DeferredItem<@NotNull Item> PHYLACTERY_POWDER =
+            register("phylactery_powder", Item::new);
+
     public static final DeferredItem<@NotNull Item> BRAIN =
             register("brain", Item::new);
 

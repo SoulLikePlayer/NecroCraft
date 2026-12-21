@@ -25,6 +25,10 @@ public class ModItemGroups {
             List.of(
                     ModItems.NECROTIC_SHARD,
                     ModItems.NECROTIC_POWDER,
+
+                    ModItems.PHYLACTERY_SHARD,
+                    ModItems.PHYLACTERY_POWDER,
+
                     ModItems.NEMESIS_SHARD,
                     ModItems.NECROTIC_APPLE,
 

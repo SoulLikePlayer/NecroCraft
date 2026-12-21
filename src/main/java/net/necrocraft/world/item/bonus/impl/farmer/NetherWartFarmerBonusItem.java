@@ -37,6 +37,6 @@ public class NetherWartFarmerBonusItem extends AbstractBonusItem {
 
     @Override
     public Set<MinionPermission> getPermissions() {
-        return EnumSet.of(MinionPermission.ONLY_RECOLT_NETHER_WART);
+        return EnumSet.of(MinionPermission.ONLY_RECOLT_NETHER_WART, MinionPermission.DONT_LOOK_AT_THE_PLAYER);
     }
 }

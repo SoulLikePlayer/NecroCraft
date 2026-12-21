@@ -1,0 +1,29 @@
+{
+  "parent": "necrocraft:necrocraft/first_servent",
+  "criteria": {
+    "code_trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.necrocraft.first_pact.description"
+    },
+    "frame": "task",
+    "icon": {
+      "count": 1,
+      "id": "necrocraft:pedestal"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.necrocraft.first_pact.title"
+    }
+  },
+  "requirements": [
+    [
+      "code_trigger"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

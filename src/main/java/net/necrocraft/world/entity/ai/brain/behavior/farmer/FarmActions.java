@@ -467,4 +467,9 @@ public final class FarmActions {
     public static boolean usesFarmland(AbstractMinion minion) {
         return FarmSpecialty.of(minion).usesFarmland();
     }
+
+    public static int plantableCount(AbstractMinion minion) {
+        Item only = FarmSpecialty.of(minion).item();
+        return only != null ? FarmPlanner.countItem(minion, only) : FarmPlanner.countSeeds(minion);
+    }
 }

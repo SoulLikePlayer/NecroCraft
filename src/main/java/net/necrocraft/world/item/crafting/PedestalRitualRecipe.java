@@ -29,7 +29,8 @@ public record PedestalRitualRecipe(
         List<Offering> offerings,
         boolean awakening,
         ItemStackTemplate result,
-        boolean keepCenterComponents
+        boolean keepCenterComponents,
+        float soul
 ) implements Recipe<RitualInput> {
 
     public static final int MAX_OFFERINGS = 32;
@@ -52,7 +53,8 @@ public record PedestalRitualRecipe(
             Offering.CODEC.listOf(1, MAX_OFFERINGS).fieldOf("offerings").forGetter(PedestalRitualRecipe::offerings),
             Codec.BOOL.optionalFieldOf("awakening", false).forGetter(PedestalRitualRecipe::awakening),
             ItemStackTemplate.CODEC.fieldOf("result").forGetter(PedestalRitualRecipe::result),
-            Codec.BOOL.optionalFieldOf("keep_center_components", false).forGetter(PedestalRitualRecipe::keepCenterComponents)
+            Codec.BOOL.optionalFieldOf("keep_center_components", false).forGetter(PedestalRitualRecipe::keepCenterComponents),
+            ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("soul", 0f).forGetter(PedestalRitualRecipe::soul)
     ).apply(i, PedestalRitualRecipe::new)).validate(PedestalRitualRecipe::validate);
 
     public static final StreamCodec<@NotNull RegistryFriendlyByteBuf, @NotNull PedestalRitualRecipe> STREAM_CODEC = StreamCodec.composite(
@@ -61,6 +63,7 @@ public record PedestalRitualRecipe(
             ByteBufCodecs.BOOL, PedestalRitualRecipe::awakening,
             ItemStackTemplate.STREAM_CODEC, PedestalRitualRecipe::result,
             ByteBufCodecs.BOOL, PedestalRitualRecipe::keepCenterComponents,
+            ByteBufCodecs.FLOAT, PedestalRitualRecipe::soul,
             PedestalRitualRecipe::new
     );
 
@@ -75,6 +78,7 @@ public record PedestalRitualRecipe(
     @Override
     public boolean matches(RitualInput input, Level level) {
         if (awakening && !input.awakened()) return false;
+        if (input.soul() < soul) return false;
         if (!center.test(input.center())) return false;
         return RecipeMatcher.findMatches(input.offerings(), flatten()) != null;
     }
