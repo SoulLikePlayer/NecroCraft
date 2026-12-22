@@ -45,6 +45,7 @@ import net.necrocraft.world.entity.ai.brain.MinionAi;
 import net.necrocraft.world.entity.ai.goal.*;
 import net.necrocraft.world.entity.minion.impl.SkeletonMinion;
 import net.necrocraft.world.entity.minion.impl.ZombieMinion;
+import net.necrocraft.world.entity.minion.impl.parched.ParchedMinion;
 import net.necrocraft.world.inventory.MinionInventoryMenu;
 import net.necrocraft.world.item.ModItems;
 import net.necrocraft.world.item.bonus.AbstractBonusItem;
@@ -593,7 +594,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
      * concrete minion type has registered in {@link #getSyncedBonusItem()};
      * <p>
      * each minion decides what "synced" means for it (e.g. {@link
-     * net.necrocraft.world.entity.minion.impl.ParchedMinion} applies {@link
+     * ParchedMinion} applies {@link
      * AbstractBonusItem#applySyncedEffect(AbstractMinion)}).
      *
      * @param trigger the trigger being fired

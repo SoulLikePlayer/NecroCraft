@@ -1,4 +1,4 @@
-package net.necrocraft.world.entity.minion.impl;
+package net.necrocraft.world.entity.minion.impl.shrieker;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -6,13 +6,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.DynamicGameEventListener;
@@ -22,18 +16,14 @@ import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.Vec3;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.impl.ZombieMinion;
 import net.necrocraft.world.item.ModItems;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiConsumer;
 
-
-public class EchoingMinion extends SkeletonMinion implements VibrationSystem {
-
-    static {
-        SYNCED_BONUS.add(ModItems.ECHOING_BONE_BONUS_ITEM);
-    }
+public class ShriekerMinion extends ZombieMinion implements VibrationSystem {
 
     private static final int TARGET_MEMORY = 100;
     private static final int SEARCH_MEMORY = 300;
@@ -42,10 +32,10 @@ public class EchoingMinion extends SkeletonMinion implements VibrationSystem {
 
     private static final double INVESTIGATE_OWNER_RANGE_SQR = 10.0D * 10.0D;
 
-    private final DynamicGameEventListener<VibrationSystem.@NotNull Listener> dynamicVibrationListener =
+    private final DynamicGameEventListener<@NotNull Listener> dynamicVibrationListener =
             new DynamicGameEventListener<>(new VibrationSystem.Listener(this));
     private final VibrationSystem.Data vibrationData = new VibrationSystem.Data();
-    private final VibrationSystem.User vibrationUser = new EchoingMinionVibrationUser();
+    private final VibrationSystem.User vibrationUser = new ShriekerMinion.ShriekerMinionVibrationUser();
 
     private @Nullable BlockPos lastHeardPos;
     private int lastHeardTick;
@@ -53,17 +43,17 @@ public class EchoingMinion extends SkeletonMinion implements VibrationSystem {
     private @Nullable LivingEntity heardTarget;
     private int targetHeardTick;
 
+    static {
+        SYNCED_BONUS.add(ModItems.SCULKED_ROTTEN_FLESH);
+        SYNCED_BONUS.add(ModItems.SCULKED_RADAR_BONUS_ITEM);
+    }
+
     /**
      * @param type  the entity type this minion is instantiated from
      * @param level the level the minion is created in
      */
-    public EchoingMinion(EntityType<? extends @NotNull PathfinderMob> type, Level level) {
+    public ShriekerMinion(EntityType<? extends @NotNull PathfinderMob> type, Level level) {
         super(type, level);
-    }
-
-    @Override
-    public @Nullable Holder<@NotNull MobEffect> getMinionEffect() {
-        return MobEffects.DARKNESS;
     }
 
     @Override
@@ -204,9 +194,9 @@ public class EchoingMinion extends SkeletonMinion implements VibrationSystem {
         }
     }
 
-    private class EchoingMinionVibrationUser implements VibrationSystem.User {
+    private class ShriekerMinionVibrationUser implements VibrationSystem.User {
         private final PositionSource positionSource =
-                new EntityPositionSource(EchoingMinion.this, EchoingMinion.this.getEyeHeight());
+                new EntityPositionSource(ShriekerMinion.this, ShriekerMinion.this.getEyeHeight());
 
         @Override
         public int getListenerRadius() {
@@ -221,11 +211,11 @@ public class EchoingMinion extends SkeletonMinion implements VibrationSystem {
         @Override
         public boolean canReceiveVibration(@NotNull ServerLevel level, @NotNull BlockPos pos,
                                            @NotNull Holder<@NotNull GameEvent> event, GameEvent.@NotNull Context context) {
-            if (EchoingMinion.this.isNoAi() || EchoingMinion.this.isDeadOrDying() || !EchoingMinion.this.canListen()) {
+            if (ShriekerMinion.this.isNoAi() || ShriekerMinion.this.isDeadOrDying() || !ShriekerMinion.this.canListen()) {
                 return false;
             }
             Entity source = context.sourceEntity();
-            if (source == EchoingMinion.this) {
+            if (source == ShriekerMinion.this) {
                 return false;
             }
             return level.getWorldBorder().isWithinBounds(pos);
@@ -235,7 +225,7 @@ public class EchoingMinion extends SkeletonMinion implements VibrationSystem {
         public void onReceiveVibration(@NotNull ServerLevel level, @NotNull BlockPos pos,
                                        @NotNull Holder<@NotNull GameEvent> event, @Nullable Entity source,
                                        @Nullable Entity projectileOwner, float receivingDistance) {
-            EchoingMinion.this.hear(level, pos, source, projectileOwner);
+            ShriekerMinion.this.hear(level, pos, source, projectileOwner);
         }
     }
 }

@@ -118,6 +118,7 @@ public class ModItemGroups {
 
                     ModItems.ECHOING_BONE_BONUS_ITEM,
                     ModItems.SCULKED_ROTTEN_FLESH,
+                    ModItems.SCULKED_RADAR_BONUS_ITEM,
 
                     ModItems.PARCHED_BONE_BONUS_ITEM,
                     ModItems.MUMMY_WRAPPING_BONUS_ITEM,

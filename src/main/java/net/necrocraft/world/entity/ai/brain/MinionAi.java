@@ -11,7 +11,7 @@ import net.necrocraft.world.entity.ai.brain.behavior.alchemist.AlchemistWorkBeha
 import net.necrocraft.world.entity.ai.brain.behavior.farmer.*;
 import net.necrocraft.world.entity.ai.brain.behavior.hunter.HuntPreyBehavior;
 import net.necrocraft.world.entity.minion.AbstractMinion;
-import net.necrocraft.world.entity.minion.impl.EchoingMinion;
+import net.necrocraft.world.entity.minion.impl.echoing.EchoingMinion;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 

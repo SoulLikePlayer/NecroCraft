@@ -1,0 +1,9 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "minecraft:sculk_shrieker",
+  "offerings": [
+    { "ingredient": "necrocraft:necrotic_powder", "count": 4 },
+    { "ingredient": "minecraft:sculk_catalyst", "count": 4 }
+  ],
+  "result": { "id": "necrocraft:sculked_radar_bonus_item" }
+}

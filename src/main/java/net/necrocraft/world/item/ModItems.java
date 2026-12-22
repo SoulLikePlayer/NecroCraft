@@ -91,10 +91,15 @@ public class ModItems{
             properties -> properties.food(ModFoods.NECROTIC_APPLE, ModConsumables.NECROTIC_APPLE)
     );
 
-    public static final DeferredItem<@NotNull Item> SCULKED_ROTTEN_FLESH = register(
+    public static final DeferredItem<@NotNull AbstractBonusItem> SCULKED_ROTTEN_FLESH = registerBonus(
             "sculked_rotten_flesh",
-            Item::new,
+            SculkRottenFlesh::new,
             properties -> properties.food(ModFoods.SCULKED_ROTTEN_FLESH, ModConsumables.SCULKED_ROTTEN_FLESH)
+    );
+
+    public static final DeferredItem<@NotNull AbstractBonusItem> SCULKED_RADAR_BONUS_ITEM = registerBonus(
+            "sculked_radar_bonus_item",
+            SculkedRadarBonusItem::new
     );
 
     public static final DeferredItem<@NotNull Item> BONE_SWORD = register(

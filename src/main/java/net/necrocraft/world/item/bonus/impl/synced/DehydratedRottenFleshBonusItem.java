@@ -40,7 +40,7 @@ public class DehydratedRottenFleshBonusItem extends AbstractBonusItem {
     @Override
     public void applySyncedEffect(@NotNull AbstractMinion minion) {
         LivingEntity target = minion.getTarget();
-        assert target != null;
+        if(target == null || !target.isAlive()) return;
 
         Holder<@NotNull MobEffect> mobEffect = switch (minion){
             case AridifiedMinion _ -> ModMobEffects.CURSE_OF_THE_DROUGHT;
@@ -56,6 +56,6 @@ public class DehydratedRottenFleshBonusItem extends AbstractBonusItem {
             target.hurt(minion.damageSources().mobAttack(minion), (float) bonusDamage);
         }
 
-        target.addEffect(new MobEffectInstance(MobEffects.HUNGER, 120, amplifier + 1, true, true, true));
+        target.addEffect(new MobEffectInstance(mobEffect, 120, amplifier + 1, true, true, true));
     }
 }

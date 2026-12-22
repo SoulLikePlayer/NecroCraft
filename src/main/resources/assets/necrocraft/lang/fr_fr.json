@@ -152,5 +152,7 @@
   "advancements.necrocraft.betrayed_by_your_own_creation.title": "Trahi par votre propre création",
   "advancements.necrocraft.betrayed_by_your_own_creation.description": "Tué par votre propre serviteur corrompu. Il ne vous a jamais pardonné l’éclat.",
   "advancements.necrocraft.put_it_down.title": "Il fallait l’achever",
-  "advancements.necrocraft.put_it_down.description": "Vous avez tué votre serviteur enragé avant qu’il ne vous rende la pareille. Une petite grâce, pour vous deux."
+  "advancements.necrocraft.put_it_down.description": "Vous avez tué votre serviteur enragé avant qu’il ne vous rende la pareille. Une petite grâce, pour vous deux.",
+
+  "message.necrocraft.sculk_radar.detected": "[%s] %s détecté dans les environs"
 }
