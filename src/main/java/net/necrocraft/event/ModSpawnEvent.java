@@ -6,6 +6,7 @@ import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.entity.ModEntity;
 import net.necrocraft.world.entity.monster.phantom.Mirage;
 import net.necrocraft.world.entity.monster.skeleton.Echoing;
+import net.necrocraft.world.entity.monster.skeleton.Huntsman;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
@@ -36,6 +37,14 @@ public class ModSpawnEvent {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Mirage::checkMirageSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.OR
+        );
+
+        event.register(
+                ModEntity.HUNTSMAN.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Huntsman::checkHuntsmanSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
         );
     }
 }

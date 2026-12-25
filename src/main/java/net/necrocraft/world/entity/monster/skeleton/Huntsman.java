@@ -1,8 +1,11 @@
 package net.necrocraft.world.entity.monster.skeleton;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -16,9 +19,11 @@ import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.equine.SkeletonHorse;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.necrocraft.world.entity.ModEntity;
 import org.jetbrains.annotations.NotNull;
@@ -34,6 +39,13 @@ public class Huntsman extends AbstractSkeleton {
 
     public static AttributeSupplier.Builder createAttribute() {
         return Skeleton.createAttributes();
+    }
+
+    public static boolean checkHuntsmanSpawnRules(EntityType<Huntsman> type, ServerLevelAccessor level,
+                                                  EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+        return level.getDifficulty() != Difficulty.PEACEFUL
+                && level.getBrightness(LightLayer.BLOCK, pos) == 0
+                && Monster.checkMobSpawnRules(type, level, reason, pos, random);
     }
 
     @Override
