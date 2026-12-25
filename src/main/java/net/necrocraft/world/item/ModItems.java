@@ -74,6 +74,9 @@ public class ModItems{
     public static final DeferredItem<@NotNull Item> PHYLACTERY_POWDER =
             register("phylactery_powder", Item::new);
 
+    public static final DeferredItem<@NotNull Item> HUNTER_MARK =
+            register("hunter_mark", Item::new);
+
     public static final DeferredItem<@NotNull Item> BRAIN =
             register("brain", Item::new);
 
