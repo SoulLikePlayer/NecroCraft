@@ -43,15 +43,13 @@ public class ModItemGroups {
                     ModItems.MIRAGE_MEMBRANE_BONUS_ITEM,
 
                     ModItems.POISONED_BONE_BONUS_ITEM,
-
                     ModItems.ECHOING_BONE_BONUS_ITEM,
                     ModItems.SCULKED_ROTTEN_FLESH,
-
                     ModItems.WITHERED_BONE_BONUS_ITEM,
-
                     ModItems.NETHERIFIED_BONE_BONUS_ITEM,
-
-                    ModItems.FROSTY_BONE_BONUS_ITEM
+                    ModItems.FROSTY_BONE_BONUS_ITEM,
+                    
+                    ModItems.HUNTER_MARK
             )
     );
 
@@ -62,6 +60,7 @@ public class ModItemGroups {
             List.of(
                     ModItems.SOUL_TOTEM,
                     ModItems.OBEDIENCE_SCEPTER,
+                    ModItems.SKELETON_WOLF_INVOCATION_BONUS_ITEM,
 
                     ModItems.BONE_SWORD,
                     ModItems.BONE_SHOVEL,
@@ -90,6 +89,7 @@ public class ModItemGroups {
                     ModItems.TRIAL_VAULT_BONUS_ITEM,
                     ModItems.CYCLE_OF_NEMESIS_BONUS_ITEM,
                     ModItems.YIELD_BONUS_ITEM,
+                    ModItems.SKELETON_WOLF_INVOCATION_BONUS_ITEM,
 
                     ModItems.HUNTER_BONUS_ITEM,
                     ModItems.SLAYER_BONUS_ITEM,

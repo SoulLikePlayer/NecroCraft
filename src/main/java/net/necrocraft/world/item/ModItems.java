@@ -325,6 +325,9 @@ public class ModItems{
     public static final DeferredItem<@NotNull AbstractBonusItem> ALCHEMIST_DEATH_BONUS_ITEM =
             registerBonus("alchemist_death_bonus_item", AlchemistDeathBonusItem::new);
 
+    public static final DeferredItem<@NotNull AbstractBonusItem> SKELETON_WOLF_INVOCATION_BONUS_ITEM =
+            registerBonus("skeleton_wolf_invocation_bonus_item", SkeletonWolfInvocationBonusItem::new);
+
     public static final DeferredItem<@NotNull BlockItem> SOUL_CARVING_TABLE =
             ITEMS.registerSimpleBlockItem(ModBlock.SOUL_CARVING_TABLE_BLOCK);
 

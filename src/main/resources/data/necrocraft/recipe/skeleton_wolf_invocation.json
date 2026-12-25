@@ -1,0 +1,10 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "minecraft:goat_horn",
+  "offerings": [
+    { "ingredient": "necrocraft:necrotic_powder", "count": 2 },
+    { "ingredient": "minecraft:bone", "count": 2 },
+    { "ingredient": "necrocraft:hunter_mark", "count": 4}
+  ],
+  "result": { "id": "necrocraft:skeleton_wolf_invocation_bonus_item" }
+}

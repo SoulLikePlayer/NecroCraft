@@ -149,6 +149,7 @@ public class SoulTotem extends Item {
 
         spawnSummonEffects((ServerLevel) level, minion);
         ((ServerLevel) level).addFreshEntity(minion);
+        minion.fireSpawnTriggers();
 
         AdvancementUtil.grant((ServerPlayer) player, "first_servent");
 

@@ -153,9 +153,12 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
         this.setSedentary(false);
         this.setWandering(false);
 
+        return result;
+    }
+
+    public void fireSpawnTriggers() {
         fireTrigger(BonusTrigger.ON_SPAWN);
         fireSyncedTrigger(BonusTrigger.ON_SPAWN);
-        return result;
     }
 
     /**
