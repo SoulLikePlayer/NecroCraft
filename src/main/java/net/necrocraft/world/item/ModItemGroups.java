@@ -48,7 +48,7 @@ public class ModItemGroups {
                     ModItems.WITHERED_BONE_BONUS_ITEM,
                     ModItems.NETHERIFIED_BONE_BONUS_ITEM,
                     ModItems.FROSTY_BONE_BONUS_ITEM,
-                    
+
                     ModItems.HUNTER_MARK
             )
     );
@@ -135,6 +135,8 @@ public class ModItemGroups {
             List.of(
                     ModItems.ECHOING_SPAWN_EGG,
                     ModItems.SHRIEKER_SPAWN_EGG,
+
+                    ModItems.HUNTSMAN_SPAWN_EGG,
 
                     ModItems.MIRAGE_SPAWN_EGG
             )

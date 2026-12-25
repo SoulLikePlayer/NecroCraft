@@ -37,6 +37,7 @@
   "item.necrocraft.echoing_spawn_egg": "Œuf d’apparition de Résonnant",
   "item.necrocraft.shrieker_spawn_egg": "Œuf d’apparition de Hurleur",
   "item.necrocraft.mirage_spawn_egg": "Œuf d’apparition de Mirage",
+  "item.necrocraft.huntsman_spawn_egg": "Œuf d'apparition de Veneur",
 
   "item.necrocraft.solid_skin_bonus_item": "Chair solide",
   "item.necrocraft.post_mortem_explosion_bonus_item": "Chair explosive",
@@ -90,6 +91,7 @@
   "entity.necrocraft.mirage": "Mirage",
   "entity.necrocraft.frosty_minions": "Givré",
   "entity.necrocraft.rotten_minions": "Pourie",
+  "entity.necrocraft.huntsman": "Veneur",
   "entity.necrocraft.aridified_minions": "Aridifié",
   "entity.necrocraft.ignited_minions": "Embrasé",
 

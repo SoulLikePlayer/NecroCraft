@@ -79,5 +79,6 @@ public class MinionRegistry {
         register(ModEntity.IGNITED_MINION.get(), ModEntity.IGNITED_MINION);
         register(ModEntity.ABYSSAL_DROWNED_MINION.get(), ModEntity.ABYSSAL_DROWNED_MINION);
         register(ModEntity.DUNE_MINION.get(), ModEntity.DUNE_MINION);
+        register(ModEntity.HUNTSMAN.get(), ModEntity.HUNTSMAN_MINION);
     }
 }

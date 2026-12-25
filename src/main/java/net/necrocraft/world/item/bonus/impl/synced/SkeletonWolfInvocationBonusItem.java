@@ -1,5 +1,6 @@
-package net.necrocraft.world.item.bonus.impl;
+package net.necrocraft.world.item.bonus.impl.synced;
 
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -7,6 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -22,15 +24,22 @@ import net.necrocraft.world.item.bonus.BonusTrigger;
 import net.necrocraft.world.item.bonus.BonusType;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 public class SkeletonWolfInvocationBonusItem extends AbstractBonusItem {
 
     private static final int WOLF_COUNT = 3;
+    private static final int REFILL_INTERVAL = 20 * 5;
+    private static final float REFILL_CHANCE = 0.5F;
     private static final int WOLF_LIFETIME = 20 * 15;
     private static final int COOLDOWN = 20 * 60;
     private static final int USE_DURATION = 20 * 7;
     private static final float SOUND_RANGE = 256.0F;
     private static final int HORN_VARIANT = 5;
     private static final double SPAWN_RADIUS = 2.0D;
+    private static final String SUMMONED_WOLVES_KEY = "necrocraft:summoned_wolves";
 
     public SkeletonWolfInvocationBonusItem(Properties properties) {
         super(properties);
@@ -45,7 +54,7 @@ public class SkeletonWolfInvocationBonusItem extends AbstractBonusItem {
         player.awardStat(Stats.ITEM_USED.get(this));
 
         if (level instanceof ServerLevel serverLevel) {
-            summonWolves(serverLevel, player, player, true);
+            summonWolves(serverLevel, player, player, WOLF_COUNT, true);
         }
         return InteractionResult.CONSUME;
     }
@@ -66,8 +75,9 @@ public class SkeletonWolfInvocationBonusItem extends AbstractBonusItem {
         level.gameEvent(GameEvent.INSTRUMENT_PLAY, player.position(), GameEvent.Context.of(player));
     }
 
-    private static void summonWolves(ServerLevel level, LivingEntity center, LivingEntity master, boolean hornPlayed) {
-        for (int i = 0; i < WOLF_COUNT; i++) {
+    private static List<UUID> summonWolves(ServerLevel level, LivingEntity center, LivingEntity master, int count, boolean hornPlayed) {
+        List<UUID> summoned = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
             SkeletonWolf wolf = ModEntity.SKELETON_WOLF.get().create(level, EntitySpawnReason.MOB_SUMMONED);
             if (wolf == null) continue;
 
@@ -88,8 +98,25 @@ public class SkeletonWolfInvocationBonusItem extends AbstractBonusItem {
                 wolf.setLifetime(WOLF_LIFETIME);
             }
 
-            level.addFreshEntity(wolf);
-            wolf.spawnSoulFlames(level);
+            if (level.addFreshEntity(wolf)) {
+                summoned.add(wolf.getUUID());
+                wolf.spawnSoulFlames(level);
+            }
+        }
+        return summoned;
+    }
+
+    private static List<UUID> readSummonedWolves(AbstractMinion minion) {
+        return new ArrayList<>(minion.getPersistentData()
+                .read(SUMMONED_WOLVES_KEY, UUIDUtil.CODEC.listOf())
+                .orElse(List.of()));
+    }
+
+    private static void saveSummonedWolves(AbstractMinion minion, List<UUID> wolves) {
+        if (wolves.isEmpty()) {
+            minion.getPersistentData().remove(SUMMONED_WOLVES_KEY);
+        } else {
+            minion.getPersistentData().store(SUMMONED_WOLVES_KEY, UUIDUtil.CODEC.listOf(), wolves);
         }
     }
 
@@ -106,7 +133,54 @@ public class SkeletonWolfInvocationBonusItem extends AbstractBonusItem {
     @Override
     public void applyEffectes(@NotNull AbstractMinion minion) {
         if (minion.level() instanceof ServerLevel serverLevel) {
-            summonWolves(serverLevel, minion, minion, false);
+            List<UUID> wolves = readSummonedWolves(minion);
+            wolves.addAll(summonWolves(serverLevel, minion, minion, WOLF_COUNT, false));
+            saveSummonedWolves(minion, wolves);
+        }
+    }
+
+    @Override
+    public @NotNull BonusTrigger getSyncedBonusTrigger() {
+        return BonusTrigger.ON_TICK;
+    }
+
+    @Override
+    public void applySyncedEffect(@NotNull AbstractMinion minion) {
+        if (!(minion.level() instanceof ServerLevel serverLevel)
+                || !minion.isAlive()
+                || minion.tickCount == 0
+                || minion.tickCount % REFILL_INTERVAL != 0) {
+            return;
+        }
+
+        List<UUID> wolves = readSummonedWolves(minion);
+        boolean pruned = wolves.removeIf(wolfId ->
+                !(serverLevel.getEntityInAnyDimension(wolfId) instanceof SkeletonWolf wolf && wolf.isAlive()));
+
+        int missing = WOLF_COUNT - wolves.size();
+        boolean refill = missing > 0 && minion.getRandom().nextFloat() < REFILL_CHANCE;
+        if (refill) {
+            wolves.addAll(summonWolves(serverLevel, minion, minion, missing, false));
+        }
+
+        if (pruned || refill) {
+            saveSummonedWolves(minion, wolves);
+        }
+    }
+
+    @Override
+    public void onMinionRemoved(@NotNull AbstractMinion minion) {
+        if (!(minion.level() instanceof ServerLevel serverLevel)) return;
+
+        List<UUID> wolves = readSummonedWolves(minion);
+        for (UUID wolfId : List.copyOf(wolves)) {
+            Entity entity = serverLevel.getEntityInAnyDimension(wolfId);
+            if (entity instanceof SkeletonWolf wolf) {
+                wolf.spawnSoulFlames((ServerLevel) wolf.level());
+                wolf.discard();
+            }
+            wolves.remove(wolfId);
+            saveSummonedWolves(minion, wolves);
         }
     }
 }

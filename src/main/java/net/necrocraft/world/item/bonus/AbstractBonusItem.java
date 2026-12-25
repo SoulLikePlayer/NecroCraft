@@ -33,6 +33,14 @@ public abstract class AbstractBonusItem extends Item {
         return Set.of();
     }
 
+    /**
+     * Trigger firing {@link #applySyncedEffect(AbstractMinion)}.
+     * Same as {@link #getBonusTrigger()} unless overridden.
+     */
+    public @NotNull BonusTrigger getSyncedBonusTrigger(){
+        return getBonusTrigger();
+    }
+
     /** Effect applied to every minion carrying this bonus when {@link #getBonusTrigger()} fires. */
     public abstract void applyEffectes(@NotNull AbstractMinion minion);
 
@@ -43,6 +51,12 @@ public abstract class AbstractBonusItem extends Item {
      * bonuses don't need a minion-specific variant.
      */
     public void applySyncedEffect(@NotNull AbstractMinion minion) {}
+
+    /**
+     * Called server-side when a minion carrying this bonus is destroyed
+     * (killed or discarded). No-op by default.
+     */
+    public void onMinionRemoved(@NotNull AbstractMinion minion) {}
 
     public @NotNull Set<EntityType<?>> getHuntableTargets() {
         return Set.of();

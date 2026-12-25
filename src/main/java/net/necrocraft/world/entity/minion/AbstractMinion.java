@@ -614,7 +614,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
 
             if (isSynced) {
                 BonusUtil.resolve(bonusId).ifPresent(bonus -> {
-                    if (bonus.getBonusTrigger() == trigger) {
+                    if (bonus.getSyncedBonusTrigger() == trigger) {
                         bonus.applySyncedEffect(this);
                     }
                 });
@@ -784,6 +784,20 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
             }
         }
         super.die(damageSource);
+    }
+
+    /**
+     * Notifies every equipped bonus when this minion is destroyed (killed or
+     * discarded). Chunk unloading and dimension changes are ignored.
+     */
+    @Override
+    public void remove(@NotNull RemovalReason reason) {
+        if (!this.level().isClientSide() && !this.isRemoved() && reason.shouldDestroy()) {
+            for (Identifier bonusId : List.copyOf(this.bonuses)) {
+                BonusUtil.resolve(bonusId).ifPresent(bonus -> bonus.onMinionRemoved(this));
+            }
+        }
+        super.remove(reason);
     }
 
     /**
@@ -1117,7 +1131,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
         }
     }
 
-    protected Brain.Provider<AbstractMinion> brainProvider() {
+    protected Brain.Provider<@NotNull AbstractMinion> brainProvider() {
         return MinionAi.provider();
     }
 

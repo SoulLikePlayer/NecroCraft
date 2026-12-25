@@ -59,6 +59,7 @@ public class NecroCraftClient {
         event.registerEntityRenderer(SKELETON_MINION.get(), SkeletonMinionRenderer::new);
         event.registerEntityRenderer(ECHOING_MINION.get(), EchoingMinionRenderer::new);
         event.registerEntityRenderer(SHRIEKER_MINION.get(), ShriekerMinionRenderer::new);
+        event.registerEntityRenderer(HUNTSMAN_MINION.get(), HuntsmanMinionRenderer::new);
 
         event.registerEntityRenderer(ECHOING.get(), EchoingRenderer::new);
         event.registerEntityRenderer(HUNTSMAN.get(), HuntsmanRenderer::new);

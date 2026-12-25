@@ -75,7 +75,8 @@ public class ModItems{
             register("phylactery_powder", Item::new);
 
     public static final DeferredItem<@NotNull Item> HUNTER_MARK =
-            register("hunter_mark", Item::new);
+            register("hunter_mark", Item::new, properties -> properties
+                    .stacksTo(16));
 
     public static final DeferredItem<@NotNull Item> BRAIN =
             register("brain", Item::new);
@@ -195,6 +196,13 @@ public class ModItems{
             SpawnEggItem::new,
             properties -> properties
                     .spawnEgg(ModEntity.MIRAGE.get())
+    );
+
+    public static final DeferredItem<@NotNull Item> HUNTSMAN_SPAWN_EGG = register(
+            "huntsman_spawn_egg",
+            SpawnEggItem::new,
+            properties -> properties
+                    .spawnEgg(ModEntity.HUNTSMAN.get())
     );
 
     public static final DeferredItem<@NotNull AbstractBonusItem> SOLID_SKIN_BONUS_ITEM =

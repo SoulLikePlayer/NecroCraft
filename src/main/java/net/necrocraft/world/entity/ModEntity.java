@@ -10,6 +10,7 @@ import net.necrocraft.world.entity.minion.impl.bogged.BoggedMinion;
 import net.necrocraft.world.entity.minion.impl.drowned.AbyssalDrownedMinion;
 import net.necrocraft.world.entity.minion.impl.drowned.DrownedMinion;
 import net.necrocraft.world.entity.minion.impl.echoing.EchoingMinion;
+import net.necrocraft.world.entity.minion.impl.huntsman.HuntsmanMinion;
 import net.necrocraft.world.entity.minion.impl.husk.AridifiedMinion;
 import net.necrocraft.world.entity.minion.impl.husk.HuskMinion;
 import net.necrocraft.world.entity.minion.impl.husk.IgnitedMinion;
@@ -135,6 +136,12 @@ public class  ModEntity {
     public static final Supplier<EntityType<@NotNull ShriekerMinion>> SHRIEKER_MINION = ENTITY_TYPES.registerEntityType(
             "shrieker_minions",
             ShriekerMinion::new,
+            MobCategory.MISC
+    );
+
+    public static final Supplier<EntityType<@NotNull HuntsmanMinion>> HUNTSMAN_MINION = ENTITY_TYPES.registerEntityType(
+            "huntsman_minions",
+            HuntsmanMinion::new,
             MobCategory.MISC
     );
 
