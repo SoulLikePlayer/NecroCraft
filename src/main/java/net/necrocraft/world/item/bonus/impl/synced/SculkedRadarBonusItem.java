@@ -48,6 +48,15 @@ public class SculkedRadarBonusItem extends AbstractBonusItem {
         );
     }
 
+    private @Nullable List<AbstractMinion> getMinionAroundTheMinion(@NotNull AbstractMinion minion){
+
+        return minion.level().getEntitiesOfClass(
+                AbstractMinion.class,
+                minion.getBoundingBox().inflate(ENNEMIES_DETECTOR_RADIUS),
+                AbstractMinion::isAlive
+        );
+    }
+
     @Override
     public void applyEffectes(@NotNull AbstractMinion minion) {
         if (!(minion.getOwner() instanceof ServerPlayer player) || minion.getNemesis()) {
@@ -96,9 +105,19 @@ public class SculkedRadarBonusItem extends AbstractBonusItem {
         }
 
         List<Monster> monsters = getMonsterAroundTheMinion(minion);
+        List<AbstractMinion> minions = getMinionAroundTheMinion(minion);
+
         if(monsters != null) {
+            boolean target = false;
+
             for (Monster monster : monsters) {
                 monster.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, true, true, true));
+
+                if(!target && minions != null){
+                    for(AbstractMinion otherMinion : minions){
+                        otherMinion.setTarget(monster);
+                    }
+                }
             }
         }
     }

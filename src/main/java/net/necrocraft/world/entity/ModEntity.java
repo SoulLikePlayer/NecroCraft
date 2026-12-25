@@ -12,6 +12,7 @@ import net.necrocraft.world.entity.minion.impl.echoing.EchoingMinion;
 import net.necrocraft.world.entity.minion.impl.husk.AridifiedMinion;
 import net.necrocraft.world.entity.minion.impl.husk.HuskMinion;
 import net.necrocraft.world.entity.minion.impl.husk.IgnitedMinion;
+import net.necrocraft.world.entity.minion.impl.parched.DuneMinion;
 import net.necrocraft.world.entity.minion.impl.parched.ParchedMinion;
 import net.necrocraft.world.entity.minion.impl.shrieker.ShriekerMinion;
 import net.necrocraft.world.entity.minion.impl.stray.FrostyMinion;
@@ -100,6 +101,12 @@ public class  ModEntity {
     public static final Supplier<EntityType<@NotNull ParchedMinion>> PARCHED_MINION = ENTITY_TYPES.registerEntityType(
             "parched_minions",
             ParchedMinion::new,
+            MobCategory.MISC
+    );
+
+    public static final Supplier<EntityType<@NotNull DuneMinion>> DUNE_MINION = ENTITY_TYPES.registerEntityType(
+            "dune_minions",
+            DuneMinion::new,
             MobCategory.MISC
     );
 

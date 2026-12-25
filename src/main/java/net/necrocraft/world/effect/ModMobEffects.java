@@ -11,7 +11,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.effect.curse.CurseOfTheDrought;
 import net.necrocraft.world.effect.curse.CurseOfTheFrost;
+import net.necrocraft.world.effect.curse.CurseOfTheSand;
 import net.necrocraft.world.effect.curse.CurseOfTheSea;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
 
@@ -38,4 +40,10 @@ public class ModMobEffects {
             MobEffectCategory.HARMFUL,
             0x5D5543
     ));
+
+    public static final DeferredHolder<MobEffect, MobEffect> CURSE_OF_THE_SAND = MOB_EFFECTS.register("curse_of_the_sand", () -> new CurseOfTheSand(
+            MobEffectCategory.HARMFUL,
+            0xD9C27E
+    ));
+
 }

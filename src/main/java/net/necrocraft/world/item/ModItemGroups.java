@@ -105,6 +105,7 @@ public class ModItemGroups {
                     ModItems.ALCHEMIST_BONUS_ITEM,
                     ModItems.ALCHEMIST_BRAIN_BONUS_ITEM,
                     ModItems.ALCHEMIST_ADVANCED_BONUS_ITEM,
+                    ModItems.ALCHEMIST_DEATH_BONUS_ITEM,
 
                     ModItems.TRIDENT_SHARD_BONUS_ITEM,
                     ModItems.ZOMBIE_NAUTILUS_SHELL_BONUS_ITEM,

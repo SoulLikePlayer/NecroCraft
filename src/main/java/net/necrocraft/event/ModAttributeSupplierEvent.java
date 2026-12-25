@@ -74,7 +74,10 @@ public class ModAttributeSupplierEvent {
 
         event.put(PARCHED_MINION.get(),
                 Parched.createAttributes()
-                        .add(Attributes.MAX_HEALTH, 16.0F)
+                        .build()
+        );
+        event.put(DUNE_MINION.get(),
+                Parched.createAttributes()
                         .build()
         );
 

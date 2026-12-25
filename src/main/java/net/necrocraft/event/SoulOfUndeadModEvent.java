@@ -11,7 +11,11 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ConversionParams;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +32,8 @@ import net.necrocraft.world.entity.minion.AbstractMinion;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.*;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -69,48 +75,75 @@ public class SoulOfUndeadModEvent {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onMobEffectRemove(MobEffectEvent.Remove event) {
-            LivingEntity entity = event.getEntity();
-            Holder<MobEffect> effect = event.getEffect();
-
-            if (isProtectedEffect(entity, effect)) {
-                event.setCanceled(true);
-                return;
-            }
-
-            if (effect.is(ModMobEffects.SOUL_OF_UNDEAD)
-                    && entity.getUseItem().is(Items.MILK_BUCKET)) {
-                event.setCanceled(true);
-            }
+        if (isProtectedEffect(event.getEntity(), event.getEffect())) {
+            event.setCanceled(true);
         }
+    }
 
-
-        @SubscribeEvent
+    @SubscribeEvent
     public static void onMobEatGoldenApple(LivingEntityUseItemEvent.Finish event){
-        ItemStack item = event.getItem();
         LivingEntity entity = event.getEntity();
-        Level level = event.getEntity().level();
+        Level level = entity.level();
+        if (level.isClientSide()) return;
 
-        if(item.is(Items.GOLDEN_APPLE)
-                && entity.hasEffect(MobEffects.WEAKNESS)
-                && entity.hasEffect(ModMobEffects.SOUL_OF_UNDEAD)){
+        if (!event.getItem().is(Items.GOLDEN_APPLE) || !entity.hasEffect(MobEffects.WEAKNESS)) return;
 
-            if(entity instanceof ServerPlayer player){
-                AdvancementUtil.grant(player, "dont_repeat_this_mistake");
-            }
+        MobEffectInstance soul = entity.getEffect(ModMobEffects.SOUL_OF_UNDEAD);
+        if (soul == null || !soul.isInfiniteDuration()) return;
 
-            entity.removeEffect(ModMobEffects.SOUL_OF_UNDEAD);
-            entity.removeEffect(MobEffects.WEAKNESS);
-            entity.removeEffect(MobEffects.ABSORPTION);
-
-            level.playSound(
-                    entity,
-                    entity.getX(),
-                    entity.getY(),
-                    entity.getZ(),
-                    SoundEvents.ZOMBIE_VILLAGER_CURE,
-                    SoundSource.PLAYERS
-            );
+        if (entity instanceof ServerPlayer player) {
+            AdvancementUtil.grant(player, "dont_repeat_this_mistake");
         }
+
+        int duration = 3600 + entity.getRandom().nextInt(2401);
+
+        entity.forceAddEffect(new MobEffectInstance(
+                soul.getEffect(),
+                duration,
+                soul.getAmplifier(),
+                soul.isAmbient(),
+                soul.isVisible(),
+                soul.showIcon()
+        ), null);
+
+        entity.removeEffect(MobEffects.WEAKNESS);
+        entity.removeEffect(MobEffects.ABSORPTION);
+
+        level.playSound(
+                null,
+                entity.getX(),
+                entity.getY(),
+                entity.getZ(),
+                SoundEvents.ZOMBIE_VILLAGER_CURE,
+                SoundSource.PLAYERS
+        );
+    }
+
+    @SubscribeEvent
+    public static void onSoulEffectExpired(MobEffectEvent.Expired event) {
+        MobEffectInstance instance = event.getEffectInstance();
+        if (instance == null || !instance.getEffect().is(ModMobEffects.SOUL_OF_UNDEAD)) return;
+        event.getEntity().setData(ModAttachments.SOUL_GAUGE, 0f);
+    }
+
+    @SubscribeEvent
+    public static void onVillagerTick(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof Villager villager)) return;
+        if (!(villager.level() instanceof ServerLevel level)) return;
+        if (!villager.isAlive() || !villager.hasEffect(ModMobEffects.SOUL_OF_UNDEAD)) return;
+
+        villager.removeEffect(ModMobEffects.SOUL_OF_UNDEAD);
+
+        villager.convertTo(EntityTypes.ZOMBIE_VILLAGER, ConversionParams.single(villager, true, true), zombie -> {
+            zombie.finalizeSpawn(level, level.getCurrentDifficultyAt(zombie.blockPosition()),
+                    EntitySpawnReason.CONVERSION, new Zombie.ZombieGroupData(false, true));
+            zombie.setVillagerData(villager.getVillagerData());
+            zombie.setGossips(villager.getGossips().copy());
+            zombie.setTradeOffers(villager.getOffers().copy());
+            zombie.setVillagerXp(villager.getVillagerXp());
+            EventHooks.onLivingConvert(villager, zombie);
+            level.levelEvent(null, 1026, zombie.blockPosition(), 0);
+        });
     }
 
     @SubscribeEvent
@@ -182,6 +215,6 @@ public class SoulOfUndeadModEvent {
     }
 
     private static boolean isProtectedEffect(LivingEntity entity, Holder<@NotNull MobEffect> effect) {
-        return effect.is(ModMobEffects.SOUL_OF_UNDEAD);
+        return !(entity instanceof Villager) && effect.is(ModMobEffects.SOUL_OF_UNDEAD);
     }
 }

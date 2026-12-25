@@ -9,6 +9,7 @@ import net.necrocraft.world.item.bonus.impl.*;
 import net.necrocraft.world.item.bonus.impl.alchemist.AlchemistAdvancedBonusItem;
 import net.necrocraft.world.item.bonus.impl.alchemist.AlchemistBonusItem;
 import net.necrocraft.world.item.bonus.impl.alchemist.AlchemistBrainBonusItem;
+import net.necrocraft.world.item.bonus.impl.alchemist.AlchemistDeathBonusItem;
 import net.necrocraft.world.item.bonus.impl.farmer.*;
 import net.necrocraft.world.item.bonus.impl.synced.*;
 import net.necrocraft.world.item.book.NecronomiconItem;
@@ -317,6 +318,9 @@ public class ModItems{
 
     public static final DeferredItem<@NotNull AbstractBonusItem> FARMER_ADVANCED_BONUS_ITEM =
             registerBonus("farmer_advanced_bonus_item", FarmerAdvancedBonusItem::new);
+
+    public static final DeferredItem<@NotNull AbstractBonusItem> ALCHEMIST_DEATH_BONUS_ITEM =
+            registerBonus("alchemist_death_bonus_item", AlchemistDeathBonusItem::new);
 
     public static final DeferredItem<@NotNull BlockItem> SOUL_CARVING_TABLE =
             ITEMS.registerSimpleBlockItem(ModBlock.SOUL_CARVING_TABLE_BLOCK);
