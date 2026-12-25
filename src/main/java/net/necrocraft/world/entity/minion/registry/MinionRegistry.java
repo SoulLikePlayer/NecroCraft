@@ -73,7 +73,7 @@ public class MinionRegistry {
         register(EntityTypes.PARCHED, ModEntity.PARCHED_MINION);
         register(EntityTypes.STRAY, ModEntity.STRAY_MINION);
         register(ModEntity.FROSTY_MINION.get(), ModEntity.FROSTY_MINION);
-        register(ModEntity.BLIGHTED_MINION.get(), ModEntity.BLIGHTED_MINION);
+        register(ModEntity.ROTTEN_MINION.get(), ModEntity.ROTTEN_MINION);
         register(ModEntity.ECHOING.get(), ModEntity.ECHOING_MINION);
         register(ModEntity.SHRIEKER.get(), ModEntity.SHRIEKER_MINION);
         register(ModEntity.IGNITED_MINION.get(), ModEntity.IGNITED_MINION);

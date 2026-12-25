@@ -10,7 +10,7 @@ import net.necrocraft.world.item.ModItems;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
-public class BlightedMinion extends BoggedMinion{
+public class RottenMinion extends BoggedMinion{
 
     static {
         SYNCED_BONUS.add(ModItems.WITHERED_BONE_BONUS_ITEM);
@@ -22,7 +22,7 @@ public class BlightedMinion extends BoggedMinion{
      * @param type  the entity type this minion is instantiated from
      * @param level the level the minion is created in
      */
-    public BlightedMinion(EntityType<? extends @NotNull PathfinderMob> type, Level level) {
+    public RottenMinion(EntityType<? extends @NotNull PathfinderMob> type, Level level) {
         super(type, level);
     }
 

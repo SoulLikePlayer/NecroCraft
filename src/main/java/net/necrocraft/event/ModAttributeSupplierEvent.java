@@ -12,6 +12,8 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.entity.monster.phantom.Mirage;
 import net.necrocraft.world.entity.monster.skeleton.Echoing;
+import net.necrocraft.world.entity.monster.skeleton.Huntsman;
+import net.necrocraft.world.entity.monster.skeleton.SkeletonWolf;
 import net.necrocraft.world.entity.monster.zombie.Shrieker;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -40,7 +42,10 @@ public class ModAttributeSupplierEvent {
     @SubscribeEvent
     public static void createDefaultAttributes(EntityAttributeCreationEvent event){
         event.put(ECHOING.get(), Echoing.createAttributes().build());
+        event.put(HUNTSMAN.get(), Huntsman.createAttribute().build());
         event.put(SHRIEKER.get(), Shrieker.createAttributes().build());
+
+        event.put(SKELETON_WOLF.get(), SkeletonWolf.createAttributes().build());
 
         event.put(ZOMBIE_MINION.get(), Zombie.createAttributes().build());
 
@@ -51,7 +56,7 @@ public class ModAttributeSupplierEvent {
         event.put(ECHOING_MINION.get(), Echoing.createAttributes().build());
 
         event.put(BOGGED_MINION.get(), Bogged.createAttributes().build());
-        event.put(BLIGHTED_MINION.get(),
+        event.put(ROTTEN_MINION.get(),
                 Bogged.createAttributes()
                         .add(Attributes.ATTACK_DAMAGE, 2.5F)
                         .build());

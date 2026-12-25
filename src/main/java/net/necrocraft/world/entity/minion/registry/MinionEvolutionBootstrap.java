@@ -48,7 +48,7 @@ public final class MinionEvolutionBootstrap {
                 new MinionEvolution(ModEntity.FROSTY_MINION.get(), ModItems.NECROTIC_POWDER.get(), 45, 15));
 
         MinionEvolutions.register(EntityTypes.BOGGED,
-                new MinionEvolution(ModEntity.BLIGHTED_MINION.get(), ModItems.NECROTIC_POWDER.get(), 45, 15));
+                new MinionEvolution(ModEntity.ROTTEN_MINION.get(), ModItems.NECROTIC_POWDER.get(), 45, 15));
 
         MinionEvolutions.register(EntityTypes.PARCHED,
                 new MinionEvolution(ModEntity.DUNE_MINION.get(), ModItems.NECROTIC_POWDER.get(), 45, 15));

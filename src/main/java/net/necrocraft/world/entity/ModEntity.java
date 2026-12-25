@@ -1,10 +1,11 @@
 package net.necrocraft.world.entity;
 
+import ca.weblite.objc.Proxy;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.entity.minion.impl.*;
-import net.necrocraft.world.entity.minion.impl.bogged.BlightedMinion;
+import net.necrocraft.world.entity.minion.impl.bogged.RottenMinion;
 import net.necrocraft.world.entity.minion.impl.bogged.BoggedMinion;
 import net.necrocraft.world.entity.minion.impl.drowned.AbyssalDrownedMinion;
 import net.necrocraft.world.entity.minion.impl.drowned.DrownedMinion;
@@ -19,6 +20,8 @@ import net.necrocraft.world.entity.minion.impl.stray.FrostyMinion;
 import net.necrocraft.world.entity.minion.impl.stray.StrayMinion;
 import net.necrocraft.world.entity.monster.phantom.Mirage;
 import net.necrocraft.world.entity.monster.skeleton.Echoing;
+import net.necrocraft.world.entity.monster.skeleton.Huntsman;
+import net.necrocraft.world.entity.monster.skeleton.SkeletonWolf;
 import net.necrocraft.world.entity.monster.zombie.Shrieker;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
@@ -59,9 +62,9 @@ public class  ModEntity {
             MobCategory.MISC
     );
 
-    public static final Supplier<EntityType<@NotNull BlightedMinion>> BLIGHTED_MINION = ENTITY_TYPES.registerEntityType(
-            "blighted_minions",
-            BlightedMinion::new,
+    public static final Supplier<EntityType<@NotNull RottenMinion>> ROTTEN_MINION = ENTITY_TYPES.registerEntityType(
+            "rotten_minions",
+            RottenMinion::new,
             MobCategory.MISC
     );
 
@@ -141,6 +144,17 @@ public class  ModEntity {
             MobCategory.MONSTER
     );
 
+    public static final Supplier<EntityType<@NotNull Huntsman>> HUNTSMAN = ENTITY_TYPES.registerEntityType(
+            "huntsman",
+            Huntsman::new,
+            MobCategory.MONSTER,
+            builder -> builder
+                    .sized(0.6F, 1.99F)
+                    .eyeHeight(1.74F)
+                    .ridingOffset(-0.7F)
+
+    );
+
     public static final Supplier<EntityType<@NotNull Shrieker>> SHRIEKER = ENTITY_TYPES.registerEntityType(
             "shrieker",
             Shrieker::new,
@@ -151,5 +165,15 @@ public class  ModEntity {
             "mirage",
             Mirage::new,
             MobCategory.MONSTER
+    );
+
+    public static final Supplier<EntityType<@NotNull SkeletonWolf>> SKELETON_WOLF = ENTITY_TYPES.registerEntityType(
+        "skeleton_wolf",
+        SkeletonWolf::new,
+        MobCategory.MONSTER,
+            builder -> builder
+                    .sized(0.6F, 0.85F)
+                    .eyeHeight(0.68F)
+
     );
 }

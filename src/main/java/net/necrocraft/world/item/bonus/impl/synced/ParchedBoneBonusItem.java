@@ -1,10 +1,14 @@
 package net.necrocraft.world.item.bonus.impl.synced;
 
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.necrocraft.world.effect.ModMobEffects;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.entity.minion.impl.parched.DuneMinion;
 import net.necrocraft.world.item.bonus.AbstractBonusItem;
 import net.necrocraft.world.item.bonus.BonusTrigger;
 import net.necrocraft.world.item.bonus.BonusType;
@@ -37,7 +41,13 @@ public class ParchedBoneBonusItem extends AbstractBonusItem {
     public void applySyncedEffect(@NotNull AbstractMinion minion) {
         LivingEntity target = minion.getTarget();
         assert target != null;
-        MobEffectInstance existingWeakness = target.getEffect(MobEffects.WEAKNESS);
+
+        Holder<@NotNull MobEffect> mobEffect = switch(minion){
+            case DuneMinion _ -> ModMobEffects.CURSE_OF_THE_SAND;
+            default -> MobEffects.WEAKNESS;
+        };
+
+        MobEffectInstance existingWeakness = target.getEffect(mobEffect);
         int amplifier = existingWeakness != null ? existingWeakness.getAmplifier() : 0;
 
         double classicDamage = minion.getAttributeValue(Attributes.ATTACK_DAMAGE);
@@ -46,7 +56,7 @@ public class ParchedBoneBonusItem extends AbstractBonusItem {
             target.hurt(minion.damageSources().mobAttack(minion), (float) bonusDamage);
         }
 
-        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, amplifier + 1, true, true, true));
+        target.addEffect(new MobEffectInstance(mobEffect, 120, amplifier + 1, true, true, true));
     }
 }
 
