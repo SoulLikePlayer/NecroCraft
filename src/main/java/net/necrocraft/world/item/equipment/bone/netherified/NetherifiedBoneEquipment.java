@@ -8,7 +8,7 @@ public class NetherifiedBoneEquipment extends BoneEquipment {
     }
 
     @Override
-    protected float getSoulAddedByTheHurt() {
+    public float getSoulAddedByTheHurt() {
         return 10.0F;
     }
 }

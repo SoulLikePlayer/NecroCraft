@@ -24,7 +24,7 @@ public class BoneEquipment extends Item {
         }
     }
 
-    protected float getSoulAddedByTheHurt(){
+    public float getSoulAddedByTheHurt(){
         return 4.0F;
     }
 }

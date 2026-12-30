@@ -21,7 +21,7 @@ public class TooltipHandlerModEvent {
         if(event.shouldShow()) {
             Item item = event.getStack().getItem();
             if (item instanceof BoneEquipment) {
-                event.addTooltipLines(Component.translatable("item.necrocraft.bone_equipement.gain_soul")
+                event.addTooltipLines(Component.translatable("item.necrocraft.bone_equipement.gain_soul", ((BoneEquipment) item).getSoulAddedByTheHurt())
                         .withStyle(ChatFormatting.DARK_GREEN)
                 );
             }

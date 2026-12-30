@@ -33,6 +33,9 @@
   "item.necrocraft.netherified_bone_pickaxe": "Pioche en os netheritisé",
   "item.necrocraft.netherified_bone_shovel": "Pelle en os netheritisé",
   "item.necrocraft.netherified_bone_hoe": "Houe en os netheritisé",
+  "item.necrocraft.sand_bow_item": "Arc desséché",
+  "item.necrocraft.poisonned_bow_item": "Arc embourbé",
+  "item.necrocraft.ice_bow_item": "Arc de vagabond",
 
   "item.necrocraft.echoing_spawn_egg": "Œuf d’apparition de Résonnant",
   "item.necrocraft.shrieker_spawn_egg": "Œuf d’apparition de Hurleur",
@@ -96,7 +99,7 @@
   "entity.necrocraft.ignited_minions": "Embrasé",
 
   "item.necrocraft.nemesis_shard.desc": "Ne l’utilisez pas sur un serviteur",
-  "item.necrocraft.bone_equipement.gain_soul": " Gagne des âmes à chaque coup",
+  "item.necrocraft.bone_equipement.gain_soul": " Gagne %s âme(s) à chaque coup",
   "item.necrocraft.soul_totem.empty": "Aucune âme capturée",
   "item.necrocraft.soul_totem.unknown": "Créature capturée inconnue",
   "item.necrocraft.soul_totem.summons": "Invoque : %s",

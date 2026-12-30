@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "necrocraft:item/sand_bow_pulling_0"
+  }
+}

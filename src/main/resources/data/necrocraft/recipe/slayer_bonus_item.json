@@ -3,7 +3,8 @@
   "center": "necrocraft:hunter_bonus_item",
   "offerings": [
     { "ingredient": "necrocraft:necrotic_shard", "count": 4 },
-    { "ingredient": "minecraft:diamond", "count": 4 }
+    { "ingredient": "minecraft:bone", "count": 2 },
+    { "ingredient": "minecraft:rotten_flesh", "count": 2}
   ],
   "result": { "id": "necrocraft:slayer_bonus_item" }
 }

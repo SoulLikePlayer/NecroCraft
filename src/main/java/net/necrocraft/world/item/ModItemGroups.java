@@ -72,7 +72,11 @@ public class ModItemGroups {
                     ModItems.NETHERIFIED_BONE_SHOVEL,
                     ModItems.NETHERIFIED_BONE_PICKAXE,
                     ModItems.NETHERIFIED_BONE_AXE,
-                    ModItems.NETHERIFIED_BONE_HOE
+                    ModItems.NETHERIFIED_BONE_HOE,
+
+                    ModItems.SAND_BOW_ITEM,
+                    ModItems.ICE_BOW_ITEM,
+                    ModItems.POISONNED_BOW_ITEM
             )
     );
 

@@ -26,6 +26,9 @@ import net.necrocraft.world.item.equipment.bone.netherified.NetherifiedBoneAxe;
 import net.necrocraft.world.item.equipment.bone.netherified.NetherifiedBoneEquipment;
 import net.necrocraft.world.item.equipment.bone.netherified.NetherifiedBoneHoe;
 import net.necrocraft.world.item.equipment.bone.netherified.NetherifiedBoneShovel;
+import net.necrocraft.world.item.equipment.bow.IceBowItem;
+import net.necrocraft.world.item.equipment.bow.PoisonnedBowItem;
+import net.necrocraft.world.item.equipment.bow.SandBowItem;
 import net.necrocraft.world.level.block.ModBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -134,7 +137,7 @@ public class ModItems{
     public static final DeferredItem<@NotNull Item> BONE_HOE = register(
             "bone_hoe",
             BoneHoe::new,
-            properties -> properties.hoe(ModToolMaterial.BONE, 7.0f, -3.2f)
+            properties -> properties.hoe(ModToolMaterial.BONE, -2.0f, -3.2f)
     );
 
     public static final DeferredItem<@NotNull Item> NETHERIFIED_BONE_SWORD = register(
@@ -165,7 +168,7 @@ public class ModItems{
             "netherified_bone_axe",
             NetherifiedBoneAxe::new,
             properties -> properties
-                    .axe(ModToolMaterial.NETHERIFIED_BONE, 7.0f, -3.2f)
+                    .axe(ModToolMaterial.NETHERIFIED_BONE, -2.0f, -3.2f)
                     .fireResistant()
     );
 
@@ -175,6 +178,30 @@ public class ModItems{
             properties -> properties
                     .hoe(ModToolMaterial.NETHERIFIED_BONE, 7.0f, -3.2f)
                     .fireResistant()
+    );
+
+    public static final DeferredItem<@NotNull Item> SAND_BOW_ITEM = register(
+            "sand_bow_item",
+            SandBowItem::new,
+            properties -> properties
+                    .durability(384)
+                    .enchantable(1)
+    );
+
+    public static final DeferredItem<@NotNull Item> ICE_BOW_ITEM = register(
+            "ice_bow_item",
+            IceBowItem::new,
+            properties -> properties
+                    .durability(384)
+                    .enchantable(1)
+    );
+
+    public static final DeferredItem<@NotNull Item> POISONNED_BOW_ITEM = register(
+            "poisonned_bow_item",
+            PoisonnedBowItem::new,
+            properties -> properties
+                    .durability(384)
+                    .enchantable(1)
     );
 
     public static final DeferredItem<@NotNull Item> ECHOING_SPAWN_EGG = register(
