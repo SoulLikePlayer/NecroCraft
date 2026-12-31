@@ -6,6 +6,7 @@ import net.necrocraft.client.gui.SoulGaugeOverlay;
 import net.necrocraft.client.gui.screens.inventory.CarvingScreen;
 import net.necrocraft.client.gui.screens.inventory.MinionInventoryScreen;
 import net.necrocraft.client.model.minion.FarmerHatModel;
+import net.necrocraft.client.model.monster.RimeBreakerModel;
 import net.necrocraft.client.model.monster.zombie.ShriekerModel;
 import net.necrocraft.client.particles.NemesisSoulParticle;
 import net.necrocraft.client.renderer.ItemHolderRenderer;
@@ -69,6 +70,8 @@ public class NecroCraftClient {
         event.registerEntityRenderer(SKELETON_WOLF.get(), SkeletonWolfRenderer::new);
 
         event.registerEntityRenderer(MIRAGE.get(), MirageRenderer::new);
+
+        event.registerEntityRenderer(RIMEBREAKER.get(), RimeBreakerRenderer::new);
     }
 
     @SubscribeEvent
@@ -77,6 +80,8 @@ public class NecroCraftClient {
 
         event.registerLayerDefinition(ShriekerModel.LAYER, ShriekerModel::createBodyLayer);
         event.registerLayerDefinition(ShriekerModel.BABY_LAYER, ShriekerModel::createBabyBodyLayer);
+
+        event.registerLayerDefinition(RimeBreakerModel.LAYER, RimeBreakerModel::createLayer);
     }
 
     @SubscribeEvent

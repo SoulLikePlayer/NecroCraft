@@ -2,6 +2,7 @@ package net.necrocraft.world.entity;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.phys.Vec3;
 import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.entity.minion.AbstractMinion;
 import net.necrocraft.world.entity.minion.impl.*;
@@ -22,6 +23,7 @@ import net.necrocraft.world.entity.minion.impl.stray.StrayMinion;
 import net.necrocraft.world.entity.monster.phantom.Mirage;
 import net.necrocraft.world.entity.monster.skeleton.Echoing;
 import net.necrocraft.world.entity.monster.skeleton.Huntsman;
+import net.necrocraft.world.entity.monster.skeleton.RimeBreaker;
 import net.necrocraft.world.entity.monster.skeleton.SkeletonWolf;
 import net.necrocraft.world.entity.monster.zombie.Shrieker;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -137,5 +139,15 @@ public class  ModEntity {
                     .sized(0.6F, 0.85F)
                     .eyeHeight(0.68F)
 
+    );
+
+    public static final Supplier<EntityType<@NotNull RimeBreaker>> RIMEBREAKER = ENTITY_TYPES.registerEntityType(
+            "rimebreaker",
+            RimeBreaker::new,
+            MobCategory.MONSTER,
+            builder -> builder
+                    .sized(1.95F, 2.2F)
+                    .passengerAttachments(new Vec3(0.0, 2.26, -0.06))
+                    .clientTrackingRange(10)
     );
 }

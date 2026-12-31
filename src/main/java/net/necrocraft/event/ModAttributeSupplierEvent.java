@@ -13,6 +13,7 @@ import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.entity.monster.phantom.Mirage;
 import net.necrocraft.world.entity.monster.skeleton.Echoing;
 import net.necrocraft.world.entity.monster.skeleton.Huntsman;
+import net.necrocraft.world.entity.monster.skeleton.RimeBreaker;
 import net.necrocraft.world.entity.monster.skeleton.SkeletonWolf;
 import net.necrocraft.world.entity.monster.zombie.Shrieker;
 import net.neoforged.api.distmarker.Dist;
@@ -99,5 +100,9 @@ public class ModAttributeSupplierEvent {
                 Mirage.createAttribute()
                         .build()
         );
+
+        event.put(RIMEBREAKER.get(),
+                RimeBreaker.createAttributes()
+                        .build());
     }
 }

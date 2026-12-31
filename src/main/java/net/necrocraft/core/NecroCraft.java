@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import net.necrocraft.client.ModKeyMappings;
 import net.necrocraft.command.NecroCraftCommands;
 import net.necrocraft.core.loot.ModLootModifier;
+import net.necrocraft.sounds.ModSounds;
 import net.necrocraft.world.effect.ModMobEffects;
 import net.necrocraft.world.entity.ModEntity;
 import net.necrocraft.world.entity.ai.brain.ModMemoryModules;
@@ -50,6 +51,7 @@ public class NecroCraft {
         ModParticles.PARTICLE_TYPE.register(modEventBus);
         ModMemoryModules.MEMORY_MODULES.register(modEventBus);
         ModSensorTypes.SENSOR_TYPES.register(modEventBus);
+        ModSounds.SOUNDS.register(modEventBus);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 

@@ -1,0 +1,63 @@
+{
+  "entity.rime_breaker.ambient": {
+    "subtitle": "subtitles.necrocraft.rime_breaker.ambient",
+    "sounds": [
+      "necrocraft:entity/rime_breaker/ambient1",
+      "necrocraft:entity/rime_breaker/ambient2",
+      "necrocraft:entity/rime_breaker/ambient3"
+    ]
+  },
+  "entity.rime_breaker.step": {
+    "subtitle": "subtitles.necrocraft.rime_breaker.step",
+    "sounds": [
+      "necrocraft:entity/rime_breaker/step1",
+      "necrocraft:entity/rime_breaker/step2",
+      "necrocraft:entity/rime_breaker/step3"
+    ]
+  },
+  "entity.rime_breaker.hurt": {
+    "subtitle": "subtitles.necrocraft.rime_breaker.hurt",
+    "sounds": [
+      "necrocraft:entity/rime_breaker/hurt1",
+      "necrocraft:entity/rime_breaker/hurt2",
+      "necrocraft:entity/rime_breaker/hurt3"
+    ]
+  },
+  "entity.rime_breaker.death": {
+    "subtitle": "subtitles.necrocraft.rime_breaker.death",
+    "sounds": [
+      "necrocraft:entity/rime_breaker/death"
+    ]
+  },
+  "entity.rime_breaker.roar": {
+    "subtitle": "subtitles.necrocraft.rime_breaker.roar",
+    "sounds": [
+      "necrocraft:entity/rime_breaker/roar"
+    ]
+  },
+  "entity.rime_breaker.scrape": {
+    "subtitle": "subtitles.necrocraft.rime_breaker.scrape",
+    "sounds": [
+      "necrocraft:entity/rime_breaker/scrape1",
+      "necrocraft:entity/rime_breaker/scrape2"
+    ]
+  },
+  "entity.rime_breaker.charge": {
+    "subtitle": "subtitles.necrocraft.rime_breaker.charge",
+    "sounds": [
+      "necrocraft:entity/rime_breaker/charge"
+    ]
+  },
+  "entity.rime_breaker.impact": {
+    "subtitle": "subtitles.necrocraft.rime_breaker.impact",
+    "sounds": [
+      "necrocraft:entity/rime_breaker/impact"
+    ]
+  },
+  "entity.rime_breaker.stunned": {
+    "subtitle": "subtitles.necrocraft.rime_breaker.stunned",
+    "sounds": [
+      "necrocraft:entity/rime_breaker/stunned"
+    ]
+  }
+}

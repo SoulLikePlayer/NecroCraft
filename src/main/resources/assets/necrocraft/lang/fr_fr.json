@@ -165,5 +165,15 @@
   "advancements.necrocraft.put_it_down.title": "Il fallait l’achever",
   "advancements.necrocraft.put_it_down.description": "Vous avez tué votre serviteur enragé avant qu’il ne vous rende la pareille. Une petite grâce, pour vous deux.",
 
-  "message.necrocraft.sculk_radar.detected": "[%s] %s détecté dans les environs"
+  "message.necrocraft.sculk_radar.detected": "[%s] %s détecté dans les environs",
+
+  "subtitles.necrocraft.rime_breaker.ambient": "Brise-Givre gronde",
+  "subtitles.necrocraft.rime_breaker.step": "Pas du Brise-Givre",
+  "subtitles.necrocraft.rime_breaker.hurt": "Brise-Givre blessé",
+  "subtitles.necrocraft.rime_breaker.death": "Le Brise-Givre s'effondre",
+  "subtitles.necrocraft.rime_breaker.roar": "Brise-Givre rugit",
+  "subtitles.necrocraft.rime_breaker.scrape": "Brise-Givre gratte le sol",
+  "subtitles.necrocraft.rime_breaker.charge": "Brise-Givre charge",
+  "subtitles.necrocraft.rime_breaker.impact": "Choc du Brise-Givre",
+  "subtitles.necrocraft.rime_breaker.stunned": "Brise-Givre sonné"
 }

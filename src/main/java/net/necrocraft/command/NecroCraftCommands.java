@@ -199,7 +199,6 @@ public class NecroCraftCommands {
             return 0;
         }
 
-        // The "bonuses" argument is optional.
         boolean hasList = ctx.getNodes().stream().anyMatch(node -> node.getNode().getName().equals("bonuses"));
         String list = hasList ? StringArgumentType.getString(ctx, "bonuses").trim() : "{}";
 
