@@ -11,6 +11,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
@@ -18,10 +19,21 @@ import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.necrocraft.core.ModAttachments;
+import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.entity.ModEntity;
 import net.necrocraft.world.entity.minion.AbstractMinion;
+import net.necrocraft.world.item.ModItems;
+import net.necrocraft.world.item.bonus.AbstractBonusItem;
+import net.necrocraft.world.item.bonus.BonusType;
+import net.necrocraft.world.item.bonus.BonusUtil;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Registers and handles the {@code /summon-minion} command, which lets a
@@ -29,18 +41,19 @@ import net.necrocraft.world.entity.minion.AbstractMinion;
  */
 public class NecroCraftCommands {
 
-    /**
-     * Autocomplete suggestions offered for the {@code type} argument of
-     * {@code /summon-minion} (currently {@code "zombie"} and {@code "skeleton"}).
-     */
+    /** Number of bonus slots of a minion. */
+    private static final int MAX_BONUSES = 8;
+
+    /** Suggests every minion registered in {@link ModEntity}. */
     private static final SuggestionProvider<CommandSourceStack> MINION_SUGGESTIONS =
-            (ctx, builder) -> SharedSuggestionProvider.suggest(new String[]{"zombie", "skeleton", "bogged", "stray", "drowned", "husk", "parched"}, builder);
+            (ctx, builder) -> SharedSuggestionProvider.suggest(ModEntity.minions().keySet(), builder);
 
     /**
      * Registers the {@code /summon-minion} command against the given dispatcher.
      * <p>
      * The command requires {@link PermissionLevel#GAMEMASTERS} and takes a single
-     * mandatory {@code type} argument identifying which minion to summon.
+     * mandatory {@code type} argument, followed by an optional list of up to
+     * {@value #MAX_BONUSES} bonuses: {@code {necrocraft:a, necrocraft:b}}.
      *
      * @param dispatcher the Brigadier command dispatcher to register the command with
      */
@@ -51,6 +64,10 @@ public class NecroCraftCommands {
                         .then(Commands.argument("type", StringArgumentType.word())
                                 .suggests(MINION_SUGGESTIONS)
                                 .executes(NecroCraftCommands::summonMinion)
+                                .then(Commands.argument("bonuses", StringArgumentType.greedyString())
+                                        .suggests(NecroCraftCommands::suggestBonuses)
+                                        .executes(NecroCraftCommands::summonMinion)
+                                )
                         )
         );
 
@@ -91,15 +108,87 @@ public class NecroCraftCommands {
     }
 
     /**
-     * Executes the {@code /summon-minion} command: spawns the requested minion
-     * type at the executing player's position and assigns that player as its owner.
-     * <p>
-     * Fails (with a translated error message sent back to the source) if the
-     * command was not run by a player, or if {@code type} does not match a
-     * known minion type.
+     * Suggests the opening brace, then the bonuses compatible with those already in the list.
+     * Only the entry being typed (after the last brace or comma) is replaced.
+     */
+    private static CompletableFuture<Suggestions> suggestBonuses(
+            CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+        String input = builder.getRemaining();
+
+        if (input.isEmpty()) {
+            return builder.suggest("{").buildFuture();
+        }
+        if (!input.startsWith("{") || input.contains("}")) {
+            return builder.buildFuture();
+        }
+
+        int start = Math.max(input.indexOf('{'), input.lastIndexOf(',')) + 1;
+        while (start < input.length() && input.charAt(start) == ' ') {
+            start++;
+        }
+        String typed = input.substring(start).toLowerCase(Locale.ROOT);
+
+        List<AbstractBonusItem> selected = new ArrayList<>();
+        int lastComma = input.lastIndexOf(',');
+        if (lastComma > 0) {
+            for (String name : input.substring(1, lastComma).split(",")) {
+                Identifier id = bonusId(name.trim());
+                if (id != null) {
+                    BonusUtil.resolve(id).ifPresent(selected::add);
+                }
+            }
+        }
+
+        SuggestionsBuilder entryBuilder = builder.createOffset(builder.getStart() + start);
+
+        // A complete bonus name: offer to continue or close the list.
+        Identifier typedId = bonusId(typed);
+        AbstractBonusItem complete = typedId == null ? null : BonusUtil.resolve(typedId).orElse(null);
+        if (complete != null && isCompatible(complete, selected)) {
+            if (selected.size() + 1 < MAX_BONUSES) {
+                entryBuilder.suggest(typed + ",");
+            }
+            entryBuilder.suggest(typed + "}");
+        }
+
+        if (selected.size() < MAX_BONUSES) {
+            ModItems.ITEMS.getEntries().stream()
+                    .filter(entry -> entry.get() instanceof AbstractBonusItem bonus && isCompatible(bonus, selected))
+                    .map(entry -> entry.getId())
+                    .filter(id -> id.toString().startsWith(typed) || id.getPath().startsWith(typed))
+                    .forEach(id -> entryBuilder.suggest(id.toString()));
+        }
+
+        return entryBuilder.buildFuture();
+    }
+
+    /**
+     * @return the identifier for {@code name} (the mod namespace is assumed when omitted),
+     * or {@code null} if the name is empty or malformed
+     */
+    private static Identifier bonusId(String name) {
+        if (name.isEmpty()) {
+            return null;
+        }
+        return name.contains(":") ? Identifier.tryParse(name) : Identifier.tryBuild(NecroCraft.MODID, name);
+    }
+
+    /** No duplicates, at most one profession bonus and one post-mortem bonus. */
+    private static boolean isCompatible(AbstractBonusItem candidate, List<AbstractBonusItem> selected) {
+        if (selected.contains(candidate)) {
+            return false;
+        }
+        BonusType type = candidate.getBonusTypes();
+        return type == BonusType.PASSIVE
+                || selected.stream().noneMatch(bonus -> bonus.getBonusTypes() == type);
+    }
+
+    /**
+     * Executes {@code /summon-minion}: validates the bonuses, then spawns the minion
+     * at the player's position with that player as its owner.
      *
-     * @param ctx the Brigadier command context, providing the source and the {@code type} argument
-     * @return {@code 1} on success, {@code 0} if the command failed (wrong source or unknown type)
+     * @param ctx the Brigadier command context
+     * @return {@code 1} on success, {@code 0} on failure
      */
     private static int summonMinion(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -110,18 +199,46 @@ public class NecroCraftCommands {
             return 0;
         }
 
+        // The "bonuses" argument is optional.
+        boolean hasList = ctx.getNodes().stream().anyMatch(node -> node.getNode().getName().equals("bonuses"));
+        String list = hasList ? StringArgumentType.getString(ctx, "bonuses").trim() : "{}";
+
+        if (!list.startsWith("{") || !list.endsWith("}")) {
+            source.sendFailure(Component.translatable("command.necrocraft.summon_minion.invalid_list"));
+            return 0;
+        }
+
+        String content = list.substring(1, list.length() - 1).trim();
+        String[] names = content.isEmpty() ? new String[0] : content.split(",", -1);
+
+        if (names.length > MAX_BONUSES) {
+            source.sendFailure(Component.translatable("command.necrocraft.summon_minion.too_many_bonuses", MAX_BONUSES));
+            return 0;
+        }
+
+        List<Identifier> bonusIds = new ArrayList<>();
+        List<AbstractBonusItem> bonuses = new ArrayList<>();
+        for (String rawName : names) {
+            String name = rawName.trim();
+            Identifier id = bonusId(name);
+            AbstractBonusItem bonus = id == null ? null : BonusUtil.resolve(id).orElse(null);
+
+            if (bonus == null) {
+                source.sendFailure(Component.translatable("command.necrocraft.summon_minion.unknown_bonus", name));
+                return 0;
+            }
+            if (!isCompatible(bonus, bonuses)) {
+                source.sendFailure(Component.translatable("command.necrocraft.summon_minion.incompatible_bonus", name));
+                return 0;
+            }
+            bonusIds.add(id);
+            bonuses.add(bonus);
+        }
+
         ServerLevel level = source.getLevel();
 
-        AbstractMinion minion = switch (minionType.toLowerCase()) {
-            case "zombie" -> ModEntity.ZOMBIE_MINION.get().create(level, EntitySpawnReason.COMMAND);
-            case "skeleton" -> ModEntity.SKELETON_MINION.get().create(level, EntitySpawnReason.COMMAND);
-            case "bogged" -> ModEntity.BOGGED_MINION.get().create(level, EntitySpawnReason.COMMAND);
-            case "drowned" -> ModEntity.DROWNED_MINION.get().create(level, EntitySpawnReason.COMMAND);
-            case "husk" -> ModEntity.HUSK_MINION.get().create(level, EntitySpawnReason.COMMAND);
-            case "parched" -> ModEntity.PARCHED_MINION.get().create(level, EntitySpawnReason.COMMAND);
-            case "stray" -> ModEntity.STRAY_MINION.get().create(level, EntitySpawnReason.COMMAND);
-            default -> null;
-        };
+        var type = ModEntity.minions().get(minionType.toLowerCase(Locale.ROOT));
+        AbstractMinion minion = type == null ? null : type.get().create(level, EntitySpawnReason.COMMAND);
 
         if (minion == null) {
             source.sendFailure(Component.translatable("command.necrocraft.summon_minion.unknown_type", minionType));
@@ -130,7 +247,9 @@ public class NecroCraftCommands {
 
         minion.setOwner(player);
         minion.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
+        minion.setBonuses(bonusIds);
         level.addFreshEntity(minion);
+        minion.fireSpawnTriggers();
 
         source.sendSuccess(
                 () -> Component.translatable("command.necrocraft.summon_minion.success", minionType),

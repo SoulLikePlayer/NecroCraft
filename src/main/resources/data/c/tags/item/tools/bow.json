@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "necrocraft:sand_bow_item",
+    "necrocraft:ice_bow_item",
+    "necrocraft:poisonned_bow_item",
+    "necrocraft:sculk_bow_item"
+  ]
+}

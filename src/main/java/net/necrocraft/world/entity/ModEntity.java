@@ -1,9 +1,9 @@
 package net.necrocraft.world.entity;
 
-import ca.weblite.objc.Proxy;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.necrocraft.core.NecroCraft;
+import net.necrocraft.world.entity.minion.AbstractMinion;
 import net.necrocraft.world.entity.minion.impl.*;
 import net.necrocraft.world.entity.minion.impl.bogged.RottenMinion;
 import net.necrocraft.world.entity.minion.impl.bogged.BoggedMinion;
@@ -27,6 +27,9 @@ import net.necrocraft.world.entity.monster.zombie.Shrieker;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Supplier;
 
 /**
@@ -42,108 +45,60 @@ public class  ModEntity {
     public static final DeferredRegister.Entities ENTITY_TYPES =
             DeferredRegister.createEntities(NecroCraft.MODID);
 
+    private static final Map<String, Supplier<? extends EntityType<? extends AbstractMinion>>> MINIONS =
+            new LinkedHashMap<>();
+
+    /** Read-only view: command name -> minion entity type. */
+    public static Map<String, Supplier<? extends EntityType<? extends AbstractMinion>>> minions() {
+        return Collections.unmodifiableMap(MINIONS);
+    }
+
+    private static <T extends AbstractMinion> Supplier<EntityType<@NotNull T>> registerMinion(
+            String name, EntityType.EntityFactory<T> factory) {
+        Supplier<EntityType<@NotNull T>> type =
+                ENTITY_TYPES.registerEntityType(name + "_minions", factory, MobCategory.MISC);
+        MINIONS.put(name, type);
+        return type;
+    }
+
     /** The {@link EntityType} for {@link ZombieMinion}, classified under {@link MobCategory#MISC}. */
-    public static final Supplier<EntityType<@NotNull ZombieMinion>> ZOMBIE_MINION = ENTITY_TYPES.registerEntityType(
-            "zombie_minions",
-            ZombieMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull ZombieMinion>> ZOMBIE_MINION = registerMinion("zombie", ZombieMinion::new);
 
     /** The {@link EntityType} for {@link SkeletonMinion}, classified under {@link MobCategory#MISC}. */
-    public static final Supplier<EntityType<@NotNull SkeletonMinion>> SKELETON_MINION = ENTITY_TYPES.registerEntityType(
-            "skeleton_minions",
-            SkeletonMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull SkeletonMinion>> SKELETON_MINION = registerMinion("skeleton", SkeletonMinion::new);
 
     /** The {@link EntityType} for {@link BoggedMinion}, classified under {@link MobCategory#MISC}. */
-    public static final Supplier<EntityType<@NotNull BoggedMinion>> BOGGED_MINION = ENTITY_TYPES.registerEntityType(
-            "bogged_minions",
-            BoggedMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull BoggedMinion>> BOGGED_MINION = registerMinion("bogged", BoggedMinion::new);
 
-    public static final Supplier<EntityType<@NotNull RottenMinion>> ROTTEN_MINION = ENTITY_TYPES.registerEntityType(
-            "rotten_minions",
-            RottenMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull RottenMinion>> ROTTEN_MINION = registerMinion("rotten", RottenMinion::new);
 
     /** The {@link EntityType} for {@link DrownedMinion}, classified under {@link MobCategory#MISC}. */
-    public static final Supplier<EntityType<@NotNull DrownedMinion>> DROWNED_MINION = ENTITY_TYPES.registerEntityType(
-            "drowned_minions",
-            DrownedMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull DrownedMinion>> DROWNED_MINION = registerMinion("drowned", DrownedMinion::new);
 
-    public static final Supplier<EntityType<@NotNull AbyssalDrownedMinion>> ABYSSAL_DROWNED_MINION = ENTITY_TYPES.registerEntityType(
-            "abyssal_drowned_minions",
-            AbyssalDrownedMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull AbyssalDrownedMinion>> ABYSSAL_DROWNED_MINION = registerMinion("abyssal_drowned", AbyssalDrownedMinion::new);
 
     /** The {@link EntityType} for {@link HuskMinion}, classified under {@link MobCategory#MISC}. */
-    public static final Supplier<EntityType<@NotNull HuskMinion>> HUSK_MINION = ENTITY_TYPES.registerEntityType(
-            "husk_minions",
-            HuskMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull HuskMinion>> HUSK_MINION = registerMinion("husk", HuskMinion::new);
 
-    public static final Supplier<EntityType<@NotNull AridifiedMinion>> ARIDIFIED_MINION = ENTITY_TYPES.registerEntityType(
-            "aridified_minions",
-            AridifiedMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull AridifiedMinion>> ARIDIFIED_MINION = registerMinion("aridified", AridifiedMinion::new);
 
-    public static final Supplier<EntityType<@NotNull IgnitedMinion>> IGNITED_MINION = ENTITY_TYPES.registerEntityType(
-            "ignited_minions",
-            IgnitedMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull IgnitedMinion>> IGNITED_MINION = registerMinion("ignited", IgnitedMinion::new);
 
     /** The {@link EntityType} for {@link ParchedMinion}, classified under {@link MobCategory#MISC}. */
-    public static final Supplier<EntityType<@NotNull ParchedMinion>> PARCHED_MINION = ENTITY_TYPES.registerEntityType(
-            "parched_minions",
-            ParchedMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull ParchedMinion>> PARCHED_MINION = registerMinion("parched", ParchedMinion::new);
 
-    public static final Supplier<EntityType<@NotNull DuneMinion>> DUNE_MINION = ENTITY_TYPES.registerEntityType(
-            "dune_minions",
-            DuneMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull DuneMinion>> DUNE_MINION = registerMinion("dune", DuneMinion::new);
 
     /** The {@link EntityType} for {@link StrayMinion}, classified under {@link MobCategory#MISC}. */
-    public static final Supplier<EntityType<@NotNull StrayMinion>> STRAY_MINION = ENTITY_TYPES.registerEntityType(
-            "stray_minions",
-            StrayMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull StrayMinion>> STRAY_MINION = registerMinion("stray", StrayMinion::new);
 
-    public static final Supplier<EntityType<@NotNull FrostyMinion>> FROSTY_MINION = ENTITY_TYPES.registerEntityType(
-            "frosty_minions",
-            FrostyMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull FrostyMinion>> FROSTY_MINION = registerMinion("frosty", FrostyMinion::new);
 
-    public static final Supplier<EntityType<@NotNull EchoingMinion>> ECHOING_MINION = ENTITY_TYPES.registerEntityType(
-            "echoing_minions",
-            EchoingMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull EchoingMinion>> ECHOING_MINION = registerMinion("echoing", EchoingMinion::new);
 
-    public static final Supplier<EntityType<@NotNull ShriekerMinion>> SHRIEKER_MINION = ENTITY_TYPES.registerEntityType(
-            "shrieker_minions",
-            ShriekerMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull ShriekerMinion>> SHRIEKER_MINION = registerMinion("shrieker", ShriekerMinion::new);
 
-    public static final Supplier<EntityType<@NotNull HuntsmanMinion>> HUNTSMAN_MINION = ENTITY_TYPES.registerEntityType(
-            "huntsman_minions",
-            HuntsmanMinion::new,
-            MobCategory.MISC
-    );
+    public static final Supplier<EntityType<@NotNull HuntsmanMinion>> HUNTSMAN_MINION = registerMinion("huntsman", HuntsmanMinion::new);
 
     public static final Supplier<EntityType<@NotNull Echoing>> ECHOING = ENTITY_TYPES.registerEntityType(
             "echoing",
@@ -175,9 +130,9 @@ public class  ModEntity {
     );
 
     public static final Supplier<EntityType<@NotNull SkeletonWolf>> SKELETON_WOLF = ENTITY_TYPES.registerEntityType(
-        "skeleton_wolf",
-        SkeletonWolf::new,
-        MobCategory.MONSTER,
+            "skeleton_wolf",
+            SkeletonWolf::new,
+            MobCategory.MONSTER,
             builder -> builder
                     .sized(0.6F, 0.85F)
                     .eyeHeight(0.68F)

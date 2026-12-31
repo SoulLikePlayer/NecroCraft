@@ -1,0 +1,8 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "minecraft:bow",
+  "offerings": [
+    { "ingredient": "necrocraft:poisoned_bone_bonus_item", "count": 8 }
+  ],
+  "result": { "id": "necrocraft:poisonned_bow_item" }
+}

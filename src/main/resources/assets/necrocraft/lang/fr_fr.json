@@ -36,6 +36,7 @@
   "item.necrocraft.sand_bow_item": "Arc desséché",
   "item.necrocraft.poisonned_bow_item": "Arc embourbé",
   "item.necrocraft.ice_bow_item": "Arc de vagabond",
+  "item.necrocraft.sculk_bow_item": "Arc résonnant",
 
   "item.necrocraft.echoing_spawn_egg": "Œuf d’apparition de Résonnant",
   "item.necrocraft.shrieker_spawn_egg": "Œuf d’apparition de Hurleur",
@@ -135,6 +136,8 @@
 
   "command.necrocraft.summon_minion.not_player": "Cette commande doit être exécutée par un joueur.",
   "command.necrocraft.summon_minion.unknown_type": "Type de serviteur inconnu : %s",
+  "command.necrocraft.summon_minion.unknown_bonus": "Bonus inconnu : %s",
+  "command.necrocraft.summon_minion.incompatible_bonus": "Bonus incompatible : %s (un seul bonus de profession et un seul post-mortem)",
   "command.necrocraft.summon_minion.success": "Serviteur « %s » invoqué avec succès !",
 
   "advancements.necrocraft.root.title": "Necrocraft",

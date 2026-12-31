@@ -1,0 +1,8 @@
+{
+  "type": "necrocraft:pedestal_ritual",
+  "center": "minecraft:bow",
+  "offerings": [
+    { "ingredient": "necrocraft:parched_bone_bonus_item", "count": 8 }
+  ],
+  "result": { "id": "necrocraft:sand_bow_item" }
+}

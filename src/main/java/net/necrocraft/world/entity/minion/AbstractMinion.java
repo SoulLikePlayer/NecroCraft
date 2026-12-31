@@ -195,7 +195,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
      * spear, {@link WeaponType#MELEE} otherwise)
      */
     public WeaponType isHoldingWeapon() {
-        if (this.getMainHandItem().is(Items.BOW)) {
+        if (this.getMainHandItem().getItem() instanceof BowItem) {
             return WeaponType.RANGED;
         }
 
@@ -212,7 +212,7 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
     @Override
     public void performRangedAttack(@NotNull LivingEntity target, float power) {
         ItemStack bow = this.getMainHandItem();
-        if (!bow.is(Items.BOW)) {
+        if (!(bow.getItem() instanceof BowItem)) {
             return;
         }
 
@@ -220,6 +220,10 @@ public abstract class AbstractMinion extends PathfinderMob implements OwnableEnt
         ItemStack projectile = this.getProjectile(bowItem);
 
         AbstractArrow arrow = this.applyArrowEffect(projectile, power, bowItem);
+
+        if (bowItem.getItem() instanceof BowItem customBow) {
+            arrow = customBow.customArrow(arrow, projectile, bowItem);
+        }
 
         double dx = target.getX() - this.getX();
         double dy = target.getY(0.3333333333333333) - arrow.getY();

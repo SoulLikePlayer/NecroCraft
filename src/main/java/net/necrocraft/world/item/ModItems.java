@@ -29,6 +29,7 @@ import net.necrocraft.world.item.equipment.bone.netherified.NetherifiedBoneShove
 import net.necrocraft.world.item.equipment.bow.IceBowItem;
 import net.necrocraft.world.item.equipment.bow.PoisonnedBowItem;
 import net.necrocraft.world.item.equipment.bow.SandBowItem;
+import net.necrocraft.world.item.equipment.bow.SculkBowItem;
 import net.necrocraft.world.level.block.ModBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -199,6 +200,14 @@ public class ModItems{
     public static final DeferredItem<@NotNull Item> POISONNED_BOW_ITEM = register(
             "poisonned_bow_item",
             PoisonnedBowItem::new,
+            properties -> properties
+                    .durability(384)
+                    .enchantable(1)
+    );
+
+    public final static DeferredItem<@NotNull Item> SCULK_BOW_ITEM = register(
+            "sculk_bow_item",
+            SculkBowItem::new,
             properties -> properties
                     .durability(384)
                     .enchantable(1)

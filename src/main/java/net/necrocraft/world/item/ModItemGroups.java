@@ -76,7 +76,8 @@ public class ModItemGroups {
 
                     ModItems.SAND_BOW_ITEM,
                     ModItems.ICE_BOW_ITEM,
-                    ModItems.POISONNED_BOW_ITEM
+                    ModItems.POISONNED_BOW_ITEM,
+                    ModItems.SCULK_BOW_ITEM
             )
     );
 
