@@ -1,0 +1,10 @@
+{
+  "description": {
+    "translate": "instrument.necrocraft.rimebreaker_tusk"
+  },
+  "range": 256.0,
+  "sound_event": {
+    "sound_id": "necrocraft:item.rimebreaker_tusk.call"
+  },
+  "use_duration": 7.0
+}

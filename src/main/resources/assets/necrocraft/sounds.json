@@ -1,4 +1,13 @@
 {
+  "item.rimebreaker_tusk.call": {
+    "subtitle": "subtitles.necrocraft.rimebreaker_tusk",
+    "sounds": [
+      {
+        "name": "necrocraft:item/rimebreaker_tusk/call",
+        "stream": true
+      }
+    ]
+  },
   "entity.rime_breaker.ambient": {
     "subtitle": "subtitles.necrocraft.rime_breaker.ambient",
     "sounds": [
@@ -58,6 +67,85 @@
     "subtitle": "subtitles.necrocraft.rime_breaker.stunned",
     "sounds": [
       "necrocraft:entity/rime_breaker/stunned"
+    ]
+  },
+  "item.skeleton_wolf_horn.call": {
+    "subtitle": "subtitles.necrocraft.skeleton_wolf_horn",
+    "sounds": [
+      {
+        "name": "necrocraft:item/skeleton_wolf_horn/call1",
+        "stream": true
+      },
+      {
+        "name": "necrocraft:item/skeleton_wolf_horn/call2",
+        "stream": true
+      },
+      {
+        "name": "necrocraft:item/skeleton_wolf_horn/call3",
+        "stream": true
+      }
+    ]
+  },
+  "entity.skeleton_wolf.ambient": {
+    "subtitle": "subtitles.necrocraft.skeleton_wolf.ambient",
+    "sounds": [
+      {
+        "name": "necrocraft:entity/skeleton_wolf/ambient1",
+        "weight": 5
+      },
+      {
+        "name": "necrocraft:entity/skeleton_wolf/ambient2",
+        "weight": 5
+      },
+      {
+        "name": "necrocraft:entity/skeleton_wolf/ambient3",
+        "weight": 5
+      },
+      {
+        "name": "necrocraft:entity/skeleton_wolf/howl1",
+        "weight": 1
+      },
+      {
+        "name": "necrocraft:entity/skeleton_wolf/howl2",
+        "weight": 1
+      }
+    ]
+  },
+  "entity.skeleton_wolf.step": {
+    "subtitle": "subtitles.necrocraft.skeleton_wolf.step",
+    "sounds": [
+      "necrocraft:entity/skeleton_wolf/step1",
+      "necrocraft:entity/skeleton_wolf/step2",
+      "necrocraft:entity/skeleton_wolf/step3",
+      "necrocraft:entity/skeleton_wolf/step4"
+    ]
+  },
+  "entity.skeleton_wolf.hurt": {
+    "subtitle": "subtitles.necrocraft.skeleton_wolf.hurt",
+    "sounds": [
+      "necrocraft:entity/skeleton_wolf/hurt1",
+      "necrocraft:entity/skeleton_wolf/hurt2",
+      "necrocraft:entity/skeleton_wolf/hurt3"
+    ]
+  },
+  "entity.skeleton_wolf.death": {
+    "subtitle": "subtitles.necrocraft.skeleton_wolf.death",
+    "sounds": [
+      "necrocraft:entity/skeleton_wolf/death"
+    ]
+  },
+  "entity.skeleton_wolf.growl": {
+    "subtitle": "subtitles.necrocraft.skeleton_wolf.growl",
+    "sounds": [
+      "necrocraft:entity/skeleton_wolf/growl1",
+      "necrocraft:entity/skeleton_wolf/growl2"
+    ]
+  },
+  "entity.skeleton_wolf.howl": {
+    "subtitle": "subtitles.necrocraft.skeleton_wolf.howl",
+    "sounds": [
+      "necrocraft:entity/skeleton_wolf/howl1",
+      "necrocraft:entity/skeleton_wolf/howl2"
     ]
   }
 }

@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "NECROCRAFT_TWO_HANDED_HORN",
+      "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "net/necrocraft/client/HornArmPose",
+        "field": "PARAMS"
+      }
+    }
+  ]
+}

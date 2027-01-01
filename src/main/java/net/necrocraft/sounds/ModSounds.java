@@ -23,8 +23,24 @@ public class ModSounds {
     public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> RIME_BREAKER_IMPACT = entity("rime_breaker", "impact");
     public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> RIME_BREAKER_STUNNED = entity("rime_breaker", "stunned");
 
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> SKELETON_WOLF_HORN_CALL = item("skeleton_wolf_horn", "call");
+
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> SKELETON_WOLF_AMBIENT = entity("skeleton_wolf", "ambient");
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> SKELETON_WOLF_STEP = entity("skeleton_wolf", "step");
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> SKELETON_WOLF_HURT = entity("skeleton_wolf", "hurt");
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> SKELETON_WOLF_DEATH = entity("skeleton_wolf", "death");
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> SKELETON_WOLF_GROWL = entity("skeleton_wolf", "growl");
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> SKELETON_WOLF_HOWL = entity("skeleton_wolf", "howl");
+
+
     private static DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> entity(String mob, String action) {
         String path = "entity." + mob + "." + action;
+        return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(
+                Identifier.fromNamespaceAndPath(NecroCraft.MODID, path)));
+    }
+
+    private static DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> item(String item, String action) {
+        String path = "item." + item + "." + action;
         return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(
                 Identifier.fromNamespaceAndPath(NecroCraft.MODID, path)));
     }

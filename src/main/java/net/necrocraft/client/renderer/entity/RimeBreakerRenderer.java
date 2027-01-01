@@ -15,8 +15,9 @@ import net.necrocraft.client.model.monster.RimeBreakerModel;
 import net.necrocraft.client.renderer.entity.state.RimeBreakerRenderState;
 import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.entity.monster.skeleton.RimeBreaker;
+import org.jetbrains.annotations.NotNull;
 
-public class RimeBreakerRenderer extends MobRenderer<RimeBreaker, RavagerRenderState, RavagerModel> {
+public class RimeBreakerRenderer extends MobRenderer<@NotNull RimeBreaker, @NotNull RavagerRenderState, @NotNull RavagerModel> {
 
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
             NecroCraft.MODID, "textures/entity/rime_breaker/rime_breaker.png");
@@ -49,7 +50,7 @@ public class RimeBreakerRenderer extends MobRenderer<RimeBreaker, RavagerRenderS
     }
 
     @Override
-    public Identifier getTextureLocation(RavagerRenderState state) {
+    public @NotNull Identifier getTextureLocation(RavagerRenderState state) {
         return isStunned(state) ? STUNNED_TEXTURE : TEXTURE;
     }
 
@@ -57,13 +58,13 @@ public class RimeBreakerRenderer extends MobRenderer<RimeBreaker, RavagerRenderS
         return state instanceof RimeBreakerRenderState rime && rime.phase == RimeBreakerRenderState.STUNNED;
     }
 
-    private static class Eyes extends EyesLayer<RavagerRenderState, RavagerModel> {
-        Eyes(RenderLayerParent<RavagerRenderState, RavagerModel> parent) {
+    private static class Eyes extends EyesLayer<@NotNull RavagerRenderState, @NotNull RavagerModel> {
+        Eyes(RenderLayerParent<@NotNull RavagerRenderState, @NotNull RavagerModel> parent) {
             super(parent);
         }
 
         @Override
-        public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light,
+        public void submit(@NotNull PoseStack poseStack, @NotNull SubmitNodeCollector collector, int light,
                            RavagerRenderState state, float yRot, float xRot) {
             if (!isStunned(state)) {
                 super.submit(poseStack, collector, light, state, yRot, xRot);
@@ -71,7 +72,7 @@ public class RimeBreakerRenderer extends MobRenderer<RimeBreaker, RavagerRenderS
         }
 
         @Override
-        public RenderType renderType() {
+        public @NotNull RenderType renderType() {
             return EYES;
         }
     }

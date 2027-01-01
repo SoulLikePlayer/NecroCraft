@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -19,12 +20,14 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.skeleton.Stray;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.necrocraft.sounds.ModSounds;
@@ -45,11 +48,16 @@ public class RimeBreaker extends AbstractSummonedMonster {
 
     private static final int WINDUP_TICKS = 20;
     private static final int CHARGE_TICKS = 30;
-    private static final int SUMMON_CHARGE_TICKS = 40;
+    private static final int SUMMON_CHARGE_TICKS = 200;
     private static final int STUN_TICKS = 50;
     private static final int COOLDOWN_TICKS = 120;
     private static final double CHARGE_SPEED = 0.7;
     private static final float CHARGE_DAMAGE = 10.0F;
+    private static final float STUN_DAMAGE_MULTIPLIER = 1.5F;
+    private static final int STUN_STAR_COUNT = 3;
+    private static final double STUN_STAR_RADIUS = 0.7;
+    private static final double STUN_STAR_FORWARD = 1.1;
+    private static final double STUN_STAR_HEIGHT = 2.8;
 
     private final Set<UUID> alreadyHit = new HashSet<>();
     private Vec3 chargeDirection = Vec3.ZERO;
@@ -59,6 +67,17 @@ public class RimeBreaker extends AbstractSummonedMonster {
     public RimeBreaker(EntityType<? extends RimeBreaker> type, Level level) {
         super(type, level);
         this.xpReward = 15;
+    }
+
+    public static boolean checkRimeBreakerSpawnRules(EntityType<@NotNull RimeBreaker> type, ServerLevelAccessor level,
+                                                     EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+        BlockPos above = pos;
+        do {
+            above = above.above();
+        } while (level.getBlockState(above).is(Blocks.POWDER_SNOW));
+
+        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random)
+                && (EntitySpawnReason.isSpawner(reason) || level.canSeeSky(above.below()));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -170,9 +189,28 @@ public class RimeBreaker extends AbstractSummonedMonster {
             case CHARGE -> tickCharge(level);
             case STUNNED -> {
                 getNavigation().stop();
+                if (phaseTicks % 2 == 0) spawnStunParticles(level);
                 if (phaseTicks >= STUN_TICKS) setPhase(IDLE);
             }
         }
+    }
+
+    private void spawnStunParticles(ServerLevel level) {
+        Vec3 head = position().add(Vec3.directionFromRotation(0.0F, yBodyRot).scale(STUN_STAR_FORWARD));
+        double y = getY() + STUN_STAR_HEIGHT;
+
+        for (int i = 0; i < STUN_STAR_COUNT; i++) {
+            double angle = phaseTicks * 0.3 + i * (Math.PI * 2 / STUN_STAR_COUNT);
+            level.sendParticles(ParticleTypes.CRIT,
+                    head.x + Math.cos(angle) * STUN_STAR_RADIUS, y, head.z + Math.sin(angle) * STUN_STAR_RADIUS,
+                    0, 0.0, 0.0, 0.0, 0.0);
+        }
+    }
+
+    @Override
+    public boolean hurtServer(@NotNull ServerLevel level, @NotNull DamageSource source, float amount) {
+        if (getPhase() == STUNNED) amount *= STUN_DAMAGE_MULTIPLIER;
+        return super.hurtServer(level, source, amount);
     }
 
     private void tickCharge(ServerLevel level) {
@@ -201,6 +239,10 @@ public class RimeBreaker extends AbstractSummonedMonster {
                 victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), this);
                 victim.setTicksFrozen(victim.getTicksRequiredToFreeze() + 60);
             }
+            if (isSummoned() && victim instanceof Player) {
+                endCharge(level, true);
+                return;
+            }
         }
     }
 
@@ -209,7 +251,7 @@ public class RimeBreaker extends AbstractSummonedMonster {
         if (other instanceof Player player && player.isCreative()) return false;
         if (isSummoned()) {
             LivingEntity master = getOwner();
-            return !isAlly(other) && !(other instanceof AbstractMinion)
+            return other != master && !isAlly(other) && !(other instanceof AbstractMinion)
                     && (master == null || !master.isAlliedTo(other));
         }
         return other instanceof AbstractMinion || !other.is(EntityTypeTags.UNDEAD);
@@ -305,5 +347,10 @@ public class RimeBreaker extends AbstractSummonedMonster {
         public boolean canContinueToUse() {
             return getPhase() == IDLE && super.canContinueToUse();
         }
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return isSummoned() || super.fireImmune();
     }
 }

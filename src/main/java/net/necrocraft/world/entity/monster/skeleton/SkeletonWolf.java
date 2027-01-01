@@ -14,8 +14,10 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.necrocraft.sounds.ModSounds;
 import net.necrocraft.world.entity.monster.AbstractSummonedMonster;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class SkeletonWolf extends AbstractSummonedMonster {
 
@@ -43,6 +45,8 @@ public class SkeletonWolf extends AbstractSummonedMonster {
     @Override
     protected void spawnVanishEffects(@NotNull ServerLevel level) {
         this.spawnSoulFlames(level);
+        this.playSound(ModSounds.SKELETON_WOLF_HOWL.get(), 1.0F,
+                0.9F + this.random.nextFloat() * 0.2F);
     }
 
     @Override
@@ -58,22 +62,31 @@ public class SkeletonWolf extends AbstractSummonedMonster {
     }
 
     @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        boolean newTarget = target != null && this.getTarget() == null;
+        super.setTarget(target);
+        if (newTarget && this.getTarget() != null && !this.level().isClientSide()) {
+            this.playSound(ModSounds.SKELETON_WOLF_GROWL.get(), 0.8F, this.getVoicePitch());
+        }
+    }
+
+    @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SKELETON_AMBIENT;
+        return ModSounds.SKELETON_WOLF_AMBIENT.get();
     }
 
     @Override
     protected @NotNull SoundEvent getHurtSound(@NotNull DamageSource source) {
-        return SoundEvents.SKELETON_HURT;
+        return ModSounds.SKELETON_WOLF_HURT.get();
     }
 
     @Override
     protected @NotNull SoundEvent getDeathSound() {
-        return SoundEvents.SKELETON_DEATH;
+        return ModSounds.SKELETON_WOLF_DEATH.get();
     }
 
     @Override
     protected void playStepSound(@NotNull BlockPos pos, @NotNull BlockState state) {
-        this.playSound(SoundEvents.SKELETON_STEP, 0.15F, 1.3F);
+        this.playSound(ModSounds.SKELETON_WOLF_STEP.get(), 0.25F, 0.95F + this.random.nextFloat() * 0.1F);
     }
 }

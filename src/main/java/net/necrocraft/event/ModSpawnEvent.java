@@ -1,12 +1,14 @@
 package net.necrocraft.event;
 
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.monster.skeleton.Stray;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.entity.ModEntity;
 import net.necrocraft.world.entity.monster.phantom.Mirage;
 import net.necrocraft.world.entity.monster.skeleton.Echoing;
 import net.necrocraft.world.entity.monster.skeleton.Huntsman;
+import net.necrocraft.world.entity.monster.skeleton.RimeBreaker;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
@@ -46,5 +48,11 @@ public class ModSpawnEvent {
                 Huntsman::checkHuntsmanSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE
         );
+
+        event.register(ModEntity.RIMEBREAKER.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                RimeBreaker::checkRimeBreakerSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }

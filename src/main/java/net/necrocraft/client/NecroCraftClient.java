@@ -1,7 +1,11 @@
 package net.necrocraft.client;
 
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.necrocraft.client.gui.SoulGaugeOverlay;
 import net.necrocraft.client.gui.screens.inventory.CarvingScreen;
 import net.necrocraft.client.gui.screens.inventory.MinionInventoryScreen;
@@ -14,6 +18,7 @@ import net.necrocraft.client.renderer.SkeletonWolfRenderer;
 import net.necrocraft.client.renderer.entity.*;
 import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.inventory.ModMenuTypes;
+import net.necrocraft.world.item.ModItems;
 import net.necrocraft.world.level.block.entity.ModBlockEntities;
 import net.necrocraft.world.particle.ModParticles;
 import net.neoforged.api.distmarker.Dist;
@@ -25,8 +30,11 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import org.jspecify.annotations.Nullable;
 
 import static net.necrocraft.world.entity.ModEntity.*;
 
@@ -88,6 +96,19 @@ public class NecroCraftClient {
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenuTypes.CARVING_MENU.get(), CarvingScreen::new);
         event.register(ModMenuTypes.MINION_INVENTORY.get(), MinionInventoryScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void registerClientExtensions(RegisterClientExtensionsEvent event){
+        event.registerItem(new IClientItemExtensions() {
+            @Override
+            public HumanoidModel.@Nullable ArmPose getArmPose(LivingEntity entityLiving, InteractionHand hand, ItemStack itemStack) {
+                if(entityLiving.isUsingItem() && entityLiving.getUsedItemHand() == hand){
+                    return HumanoidModel.ArmPose.valueOf("NECROCRAFT_TWO_HANDED_HORN");
+                }
+                return null;
+            }
+        }, ModItems.RIMEBREAKER_TUSK);
     }
 
     @SubscribeEvent

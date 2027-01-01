@@ -18,6 +18,9 @@
   "item.necrocraft.nemesis_shard": "Éclat de Némésis",
   "item.necrocraft.necrotic_apple": "Pomme nécrotique",
   "item.necrocraft.sculked_rotten_flesh": "Chair putréfiée de sculk",
+  "item.necrocraft.rimebreaker_tusk": "Défense de Brise-Givre",
+  "item.necrocraft.rime_tusk_shard": "Eclat de défense de Brise-Givre",
+
 
   "item.necrocraft.soul_totem": "Totem d’âme",
   "item.necrocraft.obedience_scepter": "Sceptre d’obéissance",
@@ -42,6 +45,8 @@
   "item.necrocraft.shrieker_spawn_egg": "Œuf d’apparition de Hurleur",
   "item.necrocraft.mirage_spawn_egg": "Œuf d’apparition de Mirage",
   "item.necrocraft.huntsman_spawn_egg": "Œuf d'apparition de Veneur",
+  "item.necrocraft.skeleton_wolf_spawn_egg": "Œuf d'apparition de Loup squeletique",
+  "item.necrocraft.rimebreaker_spawn_egg": "Œuf d'apparition de Brise-Givre ",
 
   "item.necrocraft.solid_skin_bonus_item": "Chair solide",
   "item.necrocraft.post_mortem_explosion_bonus_item": "Chair explosive",
@@ -98,6 +103,9 @@
   "entity.necrocraft.huntsman": "Veneur",
   "entity.necrocraft.aridified_minions": "Aridifié",
   "entity.necrocraft.ignited_minions": "Embrasé",
+  "entity.necrocraft.skeleton_wolf": "Loup squeletique",
+  "entity.necrocraft.rimebreaker": "Brise-Givre",
+
 
   "item.necrocraft.nemesis_shard.desc": "Ne l’utilisez pas sur un serviteur",
   "item.necrocraft.bone_equipement.gain_soul": " Gagne %s âme(s) à chaque coup",
@@ -175,5 +183,8 @@
   "subtitles.necrocraft.rime_breaker.scrape": "Brise-Givre gratte le sol",
   "subtitles.necrocraft.rime_breaker.charge": "Brise-Givre charge",
   "subtitles.necrocraft.rime_breaker.impact": "Choc du Brise-Givre",
-  "subtitles.necrocraft.rime_breaker.stunned": "Brise-Givre sonné"
+  "subtitles.necrocraft.rime_breaker.stunned": "Brise-Givre sonné",
+  "subtitles.necrocraft.rimebreaker_tusk": "La défense de Brise-Givre résonne",
+
+  "instrument.necrocraft.rimebreaker_tusk": "Appel du Brise-Givre"
 }

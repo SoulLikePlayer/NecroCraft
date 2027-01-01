@@ -1,6 +1,8 @@
 package net.necrocraft.world.item;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.InstrumentComponent;
 import net.necrocraft.core.NecroCraft;
 import net.necrocraft.world.entity.ModEntity;
 import net.necrocraft.world.food.ModFoods;
@@ -16,6 +18,7 @@ import net.necrocraft.world.item.book.NecronomiconItem;
 import net.necrocraft.world.item.book.NecronomiconVolume;
 import net.necrocraft.world.item.component.ModConsumables;
 import net.necrocraft.world.item.equipment.NemesisShard;
+import net.necrocraft.world.item.equipment.RimeBreakerTuskItem;
 import net.necrocraft.world.item.equipment.bone.classic.BoneAxe;
 import net.necrocraft.world.item.equipment.bone.classic.BoneEquipment;
 import net.necrocraft.world.item.equipment.ObedienceScepter;
@@ -82,6 +85,10 @@ public class ModItems{
             register("hunter_mark", Item::new, properties -> properties
                     .stacksTo(16));
 
+    public static final DeferredItem<@NotNull Item> RIME_TUSK_SHARD =
+            register("rime_tusk_shard", Item::new, properties -> properties
+                    .stacksTo(16));
+
     public static final DeferredItem<@NotNull Item> BRAIN =
             register("brain", Item::new);
 
@@ -129,7 +136,7 @@ public class ModItems{
             properties -> properties.pickaxe(ModToolMaterial.BONE, 1.0f, -2.8f)
     );
 
-       public static final DeferredItem<@NotNull Item> BONE_AXE = register(
+    public static final DeferredItem<@NotNull Item> BONE_AXE = register(
             "bone_axe",
             BoneAxe::new,
             properties -> properties.axe(ModToolMaterial.BONE, 7.0f, -3.2f)
@@ -180,6 +187,12 @@ public class ModItems{
                     .hoe(ModToolMaterial.NETHERIFIED_BONE, 7.0f, -3.2f)
                     .fireResistant()
     );
+
+    public static final DeferredItem<@NotNull Item> RIMEBREAKER_TUSK =
+            register("rimebreaker_tusk", RimeBreakerTuskItem::new, properties -> properties
+                    .stacksTo(1)
+                    .delayedComponent(DataComponents.INSTRUMENT, context ->
+                            new InstrumentComponent(context.getOrThrow(ModInstruments.RIMEBREAKER_TUSK))));
 
     public static final DeferredItem<@NotNull Item> SAND_BOW_ITEM = register(
             "sand_bow_item",
@@ -239,6 +252,20 @@ public class ModItems{
             SpawnEggItem::new,
             properties -> properties
                     .spawnEgg(ModEntity.HUNTSMAN.get())
+    );
+
+    public static final DeferredItem<@NotNull Item> SKELETON_WOLF_SPAWN_EGG = register(
+            "skeleton_wolf_spawn_egg",
+            SpawnEggItem::new,
+            properties -> properties
+                    .spawnEgg(ModEntity.SKELETON_WOLF.get())
+    );
+
+    public static final DeferredItem<@NotNull Item> RIMEBREAKER_SPAWN_EGG = register(
+            "rimebreaker_spawn_egg",
+            SpawnEggItem::new,
+            properties -> properties
+                    .spawnEgg(ModEntity.RIMEBREAKER.get())
     );
 
     public static final DeferredItem<@NotNull AbstractBonusItem> SOLID_SKIN_BONUS_ITEM =

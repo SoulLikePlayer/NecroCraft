@@ -49,7 +49,9 @@ public class ModItemGroups {
                     ModItems.NETHERIFIED_BONE_BONUS_ITEM,
                     ModItems.FROSTY_BONE_BONUS_ITEM,
 
-                    ModItems.HUNTER_MARK
+                    ModItems.HUNTER_MARK,
+
+                    ModItems.RIME_TUSK_SHARD
             )
     );
 
@@ -61,6 +63,7 @@ public class ModItemGroups {
                     ModItems.SOUL_TOTEM,
                     ModItems.OBEDIENCE_SCEPTER,
                     ModItems.SKELETON_WOLF_INVOCATION_BONUS_ITEM,
+                    ModItems.RIMEBREAKER_TUSK,
 
                     ModItems.BONE_SWORD,
                     ModItems.BONE_SHOVEL,
@@ -142,8 +145,11 @@ public class ModItemGroups {
                     ModItems.SHRIEKER_SPAWN_EGG,
 
                     ModItems.HUNTSMAN_SPAWN_EGG,
+                    ModItems.SKELETON_WOLF_SPAWN_EGG,
 
-                    ModItems.MIRAGE_SPAWN_EGG
+                    ModItems.MIRAGE_SPAWN_EGG,
+
+                    ModItems.RIMEBREAKER_SPAWN_EGG
             )
     );
 

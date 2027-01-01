@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.necrocraft.sounds.ModSounds;
 import net.necrocraft.world.entity.ModEntity;
 import net.necrocraft.world.entity.minion.AbstractMinion;
 import net.necrocraft.world.entity.monster.skeleton.SkeletonWolf;
@@ -70,8 +71,8 @@ public class SkeletonWolfInvocationBonusItem extends AbstractBonusItem {
     }
 
     private static void playHorn(Level level, Player player) {
-        SoundEvent sound = SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(HORN_VARIANT).value();
-        level.playSound(player, player, sound, SoundSource.RECORDS, SOUND_RANGE / 16.0F, 1.0F);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                ModSounds.SKELETON_WOLF_HORN_CALL.get(), SoundSource.PLAYERS, 4.0F, 1.0F);
         level.gameEvent(GameEvent.INSTRUMENT_PLAY, player.position(), GameEvent.Context.of(player));
     }
 
