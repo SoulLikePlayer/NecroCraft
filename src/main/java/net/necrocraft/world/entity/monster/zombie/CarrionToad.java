@@ -11,31 +11,47 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.AreaEffectCloud;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.TargetGoal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.skeleton.Bogged;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.event.EventHooks;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.necrocraft.sounds.ModSounds;
+import net.necrocraft.world.item.ModItems;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.EnumSet;
 
 public class CarrionToad extends Monster {
 
@@ -51,6 +67,29 @@ public class CarrionToad extends Monster {
 
     private static final EntityDataAccessor<@NotNull Boolean> SINGING =
             SynchedEntityData.defineId(CarrionToad.class, EntityDataSerializers.BOOLEAN);
+
+    private static final EntityDataAccessor<@NotNull Integer> SATIETY =
+            SynchedEntityData.defineId(CarrionToad.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<@NotNull Boolean> SLEEPING =
+            SynchedEntityData.defineId(CarrionToad.class, EntityDataSerializers.BOOLEAN);
+
+    public static final int MAX_SATIETY = 5;
+    public static final int EAT_TICKS = 20;
+    private static final int BITE_TICK = 8;
+    private static final int NAP_TICKS = 600;
+    private static final byte EAT_EVENT = 100;
+
+    private static final byte MUSHROOM_EVENT = 101;
+    public static final int MUSHROOM_EAT_TICKS = 30;
+    private static final int MUSHROOM_BITE_TICK = 17;
+    private static final int DIET_NONE = 0, DIET_BROWN = 1, DIET_RED = 2;
+
+    private int diet = DIET_NONE;
+    private boolean toxicBite;
+    private boolean clientMushroom;
+    private int napTicks;
+    private int clientEatAge = EAT_TICKS;
+    private int clientSleepAge = 1000;
 
     private static final int SONG_TICKS = 128;
     private static final float[][] SONG_NOTES = {
@@ -74,6 +113,10 @@ public class CarrionToad extends Monster {
     private static final double PULL_SPEED = 0.42;
     private static final float BREAK_DAMAGE = 6.0F;
     private static final double ALERT_RADIUS = 20.0;
+
+    private static final double SONG_RADIUS = 12.0;
+    private static final double DEFEND_RADIUS = 16.0;
+    private static final float CARRION_HEAL = 6.0F;
 
     private int tongueTicks;
     private int cooldown = 40;
@@ -106,19 +149,24 @@ public class CarrionToad extends Monster {
         builder.define(TONGUE_TARGET, -1);
         builder.define(TONGUE_STATE, IDLE);
         builder.define(SINGING, false);
+        builder.define(SATIETY, 0);
+        builder.define(SLEEPING, false);
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(2, new ToadBiteGoal());
+        goalSelector.addGoal(4, new ScavengeGoal());
+        goalSelector.addGoal(4, new PickMushroomGoal());
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 
         targetSelector.addGoal(1, new HurtByTargetGoal(this, AbstractSkeleton.class, Zombie.class));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
+        targetSelector.addGoal(2, new DefendBoggedGoal());
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
     }
 
     public int getTongueTargetId() {
@@ -151,6 +199,84 @@ public class CarrionToad extends Monster {
         return 0.0F;
     }
 
+    public int getSatiety() {
+        return entityData.get(SATIETY);
+    }
+
+    public boolean isNapping() {
+        return entityData.get(SLEEPING);
+    }
+
+    public float getEatTime(float partialTick) {
+        int duration = clientMushroom ? MUSHROOM_EAT_TICKS : EAT_TICKS;
+        return clientEatAge < duration ? (clientEatAge + partialTick) / duration : -1.0F;
+    }
+
+    public boolean isEatingMushroom() {
+        return clientMushroom;
+    }
+
+    public float getSleepBlend(float partialTick) {
+        float progress = Math.min(1.0F, (clientSleepAge + partialTick) / 12.0F);
+        return isNapping() ? progress : 1.0F - progress;
+    }
+
+    private void feed() {
+        entityData.set(SATIETY, Math.min(MAX_SATIETY, getSatiety() + 1));
+    }
+
+    private void tickDigestion(ServerLevel level) {
+        if (isNapping()) {
+            getNavigation().stop();
+            if (isInWater()) {
+                wakeUp();
+                return;
+            }
+            if (tickCount % 20 == 0) heal(1.0F);
+            if (--napTicks <= 0) {
+                wakeUp();
+                entityData.set(SATIETY, 0);
+                spawnAtLocation(level, new ItemStack(switch (diet) {
+                    case DIET_RED -> ModItems.SCARLET_CARRION_BEZOAR.get();
+                    case DIET_BROWN -> ModItems.BROWN_CARRION_BEZOAR.get();
+                    default -> ModItems.CARRION_BEZOAR.get();
+                }));
+                diet = DIET_NONE;
+                playSound(ModSounds.CARRION_TOAD_AMBIENT.get(), 1.2F, 0.6F);
+            }
+        } else if (getSatiety() >= MAX_SATIETY && getTarget() == null && getTongueState() == IDLE
+                && !isSinging() && onGround() && !isInWater()) {
+            napTicks = NAP_TICKS;
+            getNavigation().stop();
+            entityData.set(SLEEPING, true);
+        }
+    }
+
+    private void wakeUp() {
+        entityData.set(SLEEPING, false);
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return isNapping() || super.isImmobile();
+    }
+
+    @Override
+    protected void addAdditionalSaveData(@NotNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Satiety", getSatiety());
+        output.putInt("Diet", diet);
+        output.putBoolean("ToxicBite", toxicBite);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(@NotNull ValueInput input) {
+        super.readAdditionalSaveData(input);
+        entityData.set(SATIETY, input.getIntOr("Satiety", 0));
+        diet = input.getIntOr("Diet", DIET_NONE);
+        toxicBite = input.getBooleanOr("ToxicBite", false);
+    }
+
     private void tickSong(ServerLevel level) {
         boolean calm = getTarget() == null && getTongueState() == IDLE && !isInWater() && hurtTime == 0;
 
@@ -159,6 +285,8 @@ public class CarrionToad extends Monster {
             if (!calm || ++songTicks >= SONG_TICKS) {
                 entityData.set(SINGING, false);
                 songCooldown = 600 + random.nextInt(1200);
+            } else if (songTicks % 20 == 0) {
+                sootheBogged(level);
             }
             return;
         }
@@ -175,6 +303,15 @@ public class CarrionToad extends Monster {
         }
     }
 
+    private void sootheBogged(ServerLevel level) {
+        for (Bogged bogged : level.getEntitiesOfClass(Bogged.class, getBoundingBox().inflate(SONG_RADIUS),
+                b -> b.isAlive() && b.getHealth() < b.getMaxHealth())) {
+            bogged.heal(1.0F);
+            level.sendParticles(ParticleTypes.MYCELIUM,
+                    bogged.getX(), bogged.getY(0.6), bogged.getZ(), 10, 0.3, 0.5, 0.3, 0.0);
+        }
+    }
+
     private void setTongueState(int state) {
         entityData.set(TONGUE_STATE, state);
         tongueTicks = 0;
@@ -185,6 +322,7 @@ public class CarrionToad extends Monster {
         super.onSyncedDataUpdated(key);
         if (TONGUE_STATE.equals(key)) clientTongueAge = 0;
         if (SINGING.equals(key)) clientSongAge = 0;
+        if (SLEEPING.equals(key)) clientSleepAge = 0;
     }
 
     @Override
@@ -193,13 +331,15 @@ public class CarrionToad extends Monster {
         if (level().isClientSide()) {
             clientTongueAge++;
             clientSongAge++;
+            clientEatAge++;
+            clientSleepAge++;
             swimIdleAnimationState.animateWhen(isInWater() && !walkAnimation.isMoving(), tickCount);
         }
     }
 
     @Override
     public void playAmbientSound() {
-        if (isSinging()) return;
+        if (isSinging() || isNapping()) return;
         super.playAmbientSound();
         level().broadcastEntityEvent(this, (byte) 4);
     }
@@ -208,6 +348,9 @@ public class CarrionToad extends Monster {
     public void handleEntityEvent(byte id) {
         if (id == 4) {
             croakAnimationState.start(tickCount);
+        } else if (id == EAT_EVENT || id == MUSHROOM_EVENT) {
+            clientMushroom = id == MUSHROOM_EVENT;
+            clientEatAge = 0;
         } else {
             super.handleEntityEvent(id);
         }
@@ -217,8 +360,11 @@ public class CarrionToad extends Monster {
     public void aiStep() {
         super.aiStep();
         if (level() instanceof ServerLevel level && isAlive() && !isNoAi()) {
-            tickSong(level);
-            tickTongue(level);
+            tickDigestion(level);
+            if (!isNapping()) {
+                tickSong(level);
+                tickTongue(level);
+            }
         }
     }
 
@@ -288,6 +434,7 @@ public class CarrionToad extends Monster {
             return;
         }
         setTongueState(PULL);
+        victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), this);
         alertBogged(level, victim);
     }
 
@@ -304,6 +451,8 @@ public class CarrionToad extends Monster {
         if (offset.length() < 1.2) {
             playSound(ModSounds.CARRION_TOAD_EAT.get(), 1.5F, 1.0F);
             doHurtTarget(level, victim);
+            level.broadcastEntityEvent(this, EAT_EVENT);
+            feed();
             releaseTongue();
             return;
         }
@@ -352,11 +501,44 @@ public class CarrionToad extends Monster {
     public boolean hurtServer(@NotNull ServerLevel level, @NotNull DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
 
+        if (hurt && isNapping()) {
+            wakeUp();
+            entityData.set(SATIETY, MAX_SATIETY / 2);
+        }
+
         if (hurt && (getTongueState() == EXTEND || getTongueState() == PULL) && !(source.getEntity() instanceof AbstractSkeleton)) {
             damageWhilePulling += amount;
             if (damageWhilePulling >= BREAK_DAMAGE) releaseTongue();
         }
         return hurt;
+    }
+
+    @Override
+    public boolean doHurtTarget(@NotNull ServerLevel level, @NotNull Entity target) {
+        boolean hit = super.doHurtTarget(level, target);
+        if (hit && target instanceof LivingEntity victim) {
+            var effect = victim.hasEffect(MobEffects.POISON) ? MobEffects.WITHER : MobEffects.POISON;
+            victim.addEffect(new MobEffectInstance(effect, 80, 0), this);
+            if (toxicBite) {
+                victim.addEffect(new MobEffectInstance(MobEffects.POISON, 160, 1), this);
+                toxicBite = false;
+            }
+        }
+        return hit;
+    }
+
+    @Override
+    public void die(@NotNull DamageSource source) {
+        super.die(source);
+        if (dead && level() instanceof ServerLevel level) {
+            AreaEffectCloud spores = new AreaEffectCloud(level, getX(), getY(), getZ());
+            spores.setRadius(2.5F);
+            spores.setDuration(100);
+            spores.setWaitTime(10);
+            spores.setRadiusPerTick(-2.5F / 100);
+            spores.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
+            level.addFreshEntity(spores);
+        }
     }
 
     @Override
@@ -392,6 +574,191 @@ public class CarrionToad extends Monster {
         @Override
         public boolean canContinueToUse() {
             return getTongueState() == IDLE && super.canContinueToUse();
+        }
+    }
+
+    private class DefendBoggedGoal extends TargetGoal {
+        private LivingEntity aggressor;
+
+        DefendBoggedGoal() {
+            super(CarrionToad.this, false);
+        }
+
+        @Override
+        public boolean canUse() {
+            if (random.nextInt(5) != 0) return false;
+            for (Bogged bogged : level().getEntitiesOfClass(Bogged.class, getBoundingBox().inflate(DEFEND_RADIUS))) {
+                LivingEntity attacker = bogged.getLastHurtByMob();
+                if (attacker != null && attacker.isAlive() && attacker != CarrionToad.this
+                        && !(attacker instanceof AbstractSkeleton) && !(attacker instanceof Zombie)
+                        && !(attacker instanceof CarrionToad) && CarrionToad.this.canAttack(attacker)) {
+                    aggressor = attacker;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public void start() {
+            setTarget(aggressor);
+            super.start();
+        }
+    }
+
+    private class PickMushroomGoal extends Goal {
+        private BlockPos target;
+        private int ticks;
+        private int chew;
+
+        PickMushroomGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private boolean free() {
+            return getTarget() == null && getTongueState() == IDLE && !isSinging() && getSatiety() < MAX_SATIETY;
+        }
+
+        private boolean isMushroomOnMycelium(BlockPos pos) {
+            BlockState state = level().getBlockState(pos);
+            return (state.is(Blocks.RED_MUSHROOM) || state.is(Blocks.BROWN_MUSHROOM))
+                    && level().getBlockState(pos.below()).is(Blocks.MYCELIUM);
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!free() || random.nextInt(40) != 0) return false;
+            if (!(level() instanceof ServerLevel level) || !EventHooks.canEntityGrief(level, CarrionToad.this)) return false;
+            target = BlockPos.findClosestMatch(blockPosition(), 8, 2, this::isMushroomOnMycelium).orElse(null);
+            return target != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (chew >= MUSHROOM_BITE_TICK) return chew < MUSHROOM_EAT_TICKS && getTarget() == null;
+            return free() && ticks < 200 && isMushroomOnMycelium(target);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            ticks = 0;
+            chew = 0;
+        }
+
+        @Override
+        public void tick() {
+            ticks++;
+            double x = target.getX() + 0.5, y = target.getY(), z = target.getZ() + 0.5;
+            if (chew == 0) {
+                getLookControl().setLookAt(x, y, z);
+                if (distanceToSqr(x, y, z) > 1.7) {
+                    if (ticks % 10 == 1) getNavigation().moveTo(x, y, z, 1.0);
+                    return;
+                }
+                getNavigation().stop();
+                float yaw = (float) (Math.atan2(z - getZ(), x - getX()) * 180 / Math.PI) - 90;
+                setYRot(yaw);
+                yBodyRot = yaw;
+                yHeadRot = yaw;
+                level().broadcastEntityEvent(CarrionToad.this, MUSHROOM_EVENT);
+            }
+            if (++chew != MUSHROOM_BITE_TICK) return;
+
+            boolean red = level().getBlockState(target).is(Blocks.RED_MUSHROOM);
+            level().destroyBlock(target, false, CarrionToad.this);
+            diet = red ? DIET_RED : DIET_BROWN;
+            feed();
+            if (red) {
+                toxicBite = true;
+            } else {
+                feed();
+                heal(CARRION_HEAL);
+            }
+            playSound(ModSounds.CARRION_TOAD_EAT.get(), 1.0F, 1.2F);
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+    }
+
+    private class ScavengeGoal extends Goal {
+        private ItemEntity meal;
+        private int ticks;
+        private int chew;
+
+        ScavengeGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private boolean free() {
+            return getTarget() == null && getTongueState() == IDLE && !isSinging() && getSatiety() < MAX_SATIETY;
+        }
+
+        private boolean isCarrion(ItemStack stack) {
+            return stack.is(Items.ROTTEN_FLESH) || stack.is(Items.SPIDER_EYE);
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!free() || random.nextInt(20) != 0) return false;
+            meal = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(8.0, 3.0, 8.0),
+                            item -> item.isAlive() && isCarrion(item.getItem()))
+                    .stream().findFirst().orElse(null);
+            return meal != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (chew >= BITE_TICK) return chew < EAT_TICKS && getTarget() == null;
+            return free() && meal.isAlive() && ticks < 200;
+        }
+
+        @Override
+        public void start() {
+            ticks = 0;
+            chew = 0;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            ticks++;
+            if (chew == 0) {
+                getLookControl().setLookAt(meal, 30.0F, 30.0F);
+                if (distanceTo(meal) > 1.3F) {
+                    if (ticks % 10 == 1) getNavigation().moveTo(meal, 1.0);
+                    return;
+                }
+                getNavigation().stop();
+                level().broadcastEntityEvent(CarrionToad.this, EAT_EVENT);
+            }
+            if (++chew != BITE_TICK) return;
+
+            ItemStack stack = meal.getItem().copy();
+            stack.shrink(1);
+            if (stack.isEmpty()) meal.discard();
+            else meal.setItem(stack);
+            heal(CARRION_HEAL);
+            feed();
+            cooldown = 0;
+            playSound(ModSounds.CARRION_TOAD_EAT.get(), 1.0F, 1.0F);
+        }
+
+        @Override
+        public void stop() {
+            meal = null;
+            getNavigation().stop();
         }
     }
 }

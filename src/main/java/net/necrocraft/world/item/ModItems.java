@@ -89,6 +89,18 @@ public class ModItems{
             register("rime_tusk_shard", Item::new, properties -> properties
                     .stacksTo(16));
 
+    public static final DeferredItem<@NotNull Item> CARRION_BEZOAR =
+            register("carrion_bezoar", Item::new, properties -> properties
+                    .stacksTo(16));
+
+    public static final DeferredItem<@NotNull Item> SCARLET_CARRION_BEZOAR =
+            register("scarlet_carrion_bezoar", Item::new, properties -> properties
+                    .stacksTo(16));
+
+    public static final DeferredItem<@NotNull Item> BROWN_CARRION_BEZOAR =
+            register("brown_carrion_bezoar", Item::new, properties -> properties
+                    .stacksTo(16));
+
     public static final DeferredItem<@NotNull Item> BRAIN =
             register("brain", Item::new);
 

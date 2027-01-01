@@ -10,6 +10,10 @@ public class CarrionToadRenderState extends LivingEntityRenderState {
     public boolean eyesClosed;
     public boolean mouthOpen;
     public boolean tongueOut;
+    public float eatTime = -1.0F;
+    public boolean eatingMushroom;
+    public float sleepBlend;
+    public int satiety;
 
     public float tongueLength;
     public float tongueXRot;

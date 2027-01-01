@@ -51,7 +51,11 @@ public class ModItemGroups {
 
                     ModItems.HUNTER_MARK,
 
-                    ModItems.RIME_TUSK_SHARD
+                    ModItems.RIME_TUSK_SHARD,
+
+                    ModItems.CARRION_BEZOAR,
+                    ModItems.SCARLET_CARRION_BEZOAR,
+                    ModItems.BROWN_CARRION_BEZOAR
             )
     );
 

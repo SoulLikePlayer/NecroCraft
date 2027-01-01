@@ -35,7 +35,11 @@ public class CarrionToadRenderer extends MobRenderer<CarrionToad, CarrionToadRen
         state.swimIdleAnimationState.copyFrom(toad.swimIdleAnimationState);
 
         state.songTime = toad.getSongTime(partialTick);
-        state.eyesClosed = state.songTime >= 0.25F && state.songTime < 6.15F;
+        state.eatTime = toad.getEatTime(partialTick);
+        state.eatingMushroom = toad.isEatingMushroom();
+        state.sleepBlend = toad.getSleepBlend(partialTick);
+        state.satiety = toad.getSatiety();
+        state.eyesClosed = state.sleepBlend > 0.5F || (state.songTime >= 0.25F && state.songTime < 6.15F);
 
         int phase = toad.getTongueState();
         Entity victim = toad.level().getEntity(toad.getTongueTargetId());
@@ -67,7 +71,7 @@ public class CarrionToadRenderer extends MobRenderer<CarrionToad, CarrionToadRen
         float mx = (float) dir.dot(left);
         float my = (float) -dir.y;
         float mz = (float) -dir.dot(forward);
-        state.tongueXRot = (float) Math.asin(Mth.clamp(my, -1.0F, 1.0F));
+        state.tongueXRot = (float) Math.asin(Math.clamp(my, -1.0F, 1.0F));
         state.tongueYRot = (float) Math.atan2(-mx, -mz);
     }
 
