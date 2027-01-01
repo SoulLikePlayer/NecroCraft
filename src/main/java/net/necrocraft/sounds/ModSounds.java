@@ -32,6 +32,13 @@ public class ModSounds {
     public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> SKELETON_WOLF_GROWL = entity("skeleton_wolf", "growl");
     public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> SKELETON_WOLF_HOWL = entity("skeleton_wolf", "howl");
 
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent>  CARRION_TOAD_AMBIENT = entity("carrion_toad", "ambient");
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent>  CARRION_TOAD_SONG = entity("carrion_toad", "song");
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent>  CARRION_TOAD_HURT = entity("carrion_toad","hurt");
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent>  CARRION_TOAD_DEATH = entity("carrion_toad","death");
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent>  CARRION_TOAD_STEP = entity("carrion_toad", "step");
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent>  CARRION_TOAD_TONGUE = entity("carrion_toad", "tongue");
+    public static final DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent>  CARRION_TOAD_EAT = entity("carrion_toad", "eat");
 
     private static DeferredHolder<@NotNull SoundEvent, @NotNull SoundEvent> entity(String mob, String action) {
         String path = "entity." + mob + "." + action;

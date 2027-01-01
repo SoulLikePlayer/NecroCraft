@@ -25,6 +25,7 @@ import net.necrocraft.world.entity.monster.skeleton.Echoing;
 import net.necrocraft.world.entity.monster.skeleton.Huntsman;
 import net.necrocraft.world.entity.monster.skeleton.RimeBreaker;
 import net.necrocraft.world.entity.monster.skeleton.SkeletonWolf;
+import net.necrocraft.world.entity.monster.zombie.CarrionToad;
 import net.necrocraft.world.entity.monster.zombie.Shrieker;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
@@ -148,6 +149,16 @@ public class  ModEntity {
             builder -> builder
                     .sized(1.95F, 2.2F)
                     .passengerAttachments(new Vec3(0.0, 2.26, -0.06))
+                    .clientTrackingRange(10)
+    );
+
+    public static final Supplier<EntityType<@NotNull CarrionToad>> CARRION_TOAD = ENTITY_TYPES.registerEntityType(
+            "carrion_toad",
+            CarrionToad::new,
+            MobCategory.MONSTER,
+            builder -> builder
+                    .sized(1.3F, 1.1F)
+                    .eyeHeight(0.75F)
                     .clientTrackingRange(10)
     );
 }

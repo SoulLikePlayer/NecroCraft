@@ -11,6 +11,7 @@ import net.necrocraft.client.gui.screens.inventory.CarvingScreen;
 import net.necrocraft.client.gui.screens.inventory.MinionInventoryScreen;
 import net.necrocraft.client.model.minion.FarmerHatModel;
 import net.necrocraft.client.model.monster.RimeBreakerModel;
+import net.necrocraft.client.model.monster.zombie.CarrionToadModel;
 import net.necrocraft.client.model.monster.zombie.ShriekerModel;
 import net.necrocraft.client.particles.NemesisSoulParticle;
 import net.necrocraft.client.renderer.ItemHolderRenderer;
@@ -80,7 +81,8 @@ public class NecroCraftClient {
         event.registerEntityRenderer(MIRAGE.get(), MirageRenderer::new);
 
         event.registerEntityRenderer(RIMEBREAKER.get(), RimeBreakerRenderer::new);
-    }
+
+        event.registerEntityRenderer(CARRION_TOAD.get(), CarrionToadRenderer::new);    }
 
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -90,6 +92,8 @@ public class NecroCraftClient {
         event.registerLayerDefinition(ShriekerModel.BABY_LAYER, ShriekerModel::createBabyBodyLayer);
 
         event.registerLayerDefinition(RimeBreakerModel.LAYER, RimeBreakerModel::createLayer);
+
+        event.registerLayerDefinition(CarrionToadModel.LAYER, CarrionToadModel::createBodyLayer);
     }
 
     @SubscribeEvent

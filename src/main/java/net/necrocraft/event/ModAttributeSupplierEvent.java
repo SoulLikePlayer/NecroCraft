@@ -15,6 +15,7 @@ import net.necrocraft.world.entity.monster.skeleton.Echoing;
 import net.necrocraft.world.entity.monster.skeleton.Huntsman;
 import net.necrocraft.world.entity.monster.skeleton.RimeBreaker;
 import net.necrocraft.world.entity.monster.skeleton.SkeletonWolf;
+import net.necrocraft.world.entity.monster.zombie.CarrionToad;
 import net.necrocraft.world.entity.monster.zombie.Shrieker;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -103,6 +104,10 @@ public class ModAttributeSupplierEvent {
 
         event.put(RIMEBREAKER.get(),
                 RimeBreaker.createAttributes()
+                        .build());
+
+        event.put(CARRION_TOAD.get(),
+                CarrionToad.createAttributes()
                         .build());
     }
 }

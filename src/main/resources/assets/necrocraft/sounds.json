@@ -147,5 +147,50 @@
       "necrocraft:entity/skeleton_wolf/howl1",
       "necrocraft:entity/skeleton_wolf/howl2"
     ]
+  },
+  "entity.carrion_toad.ambient": {
+    "subtitle": "subtitles.necrocraft.carrion_toad.ambient",
+    "sounds": [
+      "necrocraft:entity/carrion_toad/ambient1",
+      "necrocraft:entity/carrion_toad/ambient2",
+      "necrocraft:entity/carrion_toad/ambient3"
+    ]
+  },
+  "entity.carrion_toad.song": {
+    "subtitle": "subtitles.necrocraft.carrion_toad.song",
+    "sounds": [
+      "necrocraft:entity/carrion_toad/song"
+    ]
+  },
+  "entity.carrion_toad.hurt": {
+    "subtitle": "subtitles.necrocraft.carrion_toad.hurt",
+    "sounds": [
+      "necrocraft:entity/carrion_toad/hurt1",
+      "necrocraft:entity/carrion_toad/hurt2"
+    ]
+  },
+  "entity.carrion_toad.death": {
+    "subtitle": "subtitles.necrocraft.carrion_toad.death",
+    "sounds": [
+      "necrocraft:entity/carrion_toad/death"
+    ]
+  },
+  "entity.carrion_toad.step": {
+    "sounds": [
+      "necrocraft:entity/carrion_toad/step1",
+      "necrocraft:entity/carrion_toad/step2"
+    ]
+  },
+  "entity.carrion_toad.tongue": {
+    "subtitle": "subtitles.necrocraft.carrion_toad.tongue",
+    "sounds": [
+      "necrocraft:entity/carrion_toad/tongue"
+    ]
+  },
+  "entity.carrion_toad.eat": {
+    "subtitle": "subtitles.necrocraft.carrion_toad.eat",
+    "sounds": [
+      "necrocraft:entity/carrion_toad/eat"
+    ]
   }
 }
