@@ -1,7 +1,6 @@
 package net.necrocraft.core;
 
 import com.mojang.logging.LogUtils;
-import net.necrocraft.client.ModKeyMappings;
 import net.necrocraft.command.NecroCraftCommands;
 import net.necrocraft.core.loot.ModLootModifier;
 import net.necrocraft.sounds.ModSounds;
@@ -19,7 +18,6 @@ import net.necrocraft.world.item.crafting.ModRecipes;
 import net.necrocraft.world.level.block.ModBlock;
 import net.necrocraft.world.level.block.entity.ModBlockEntities;
 import net.necrocraft.world.particle.ModParticles;
-import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;

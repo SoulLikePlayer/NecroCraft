@@ -142,10 +142,6 @@
   "carving.necrocraft.slot.evolution_result": "Nouveau totem d’âme",
   "carving.necrocraft.evolution.none": "Nouveau totem d’âme",
 
-  "key.category.necrocraft.necrocraft": "NecroCraft",
-  "key.necrocraft.soul_heal": "Capacité de soin",
-  "key.necrocraft.soul_empower": "Renforcement des serviteurs",
-
   "command.necrocraft.summon_minion.not_player": "Cette commande doit être exécutée par un joueur.",
   "command.necrocraft.summon_minion.unknown_type": "Type de serviteur inconnu : %s",
   "command.necrocraft.summon_minion.unknown_bonus": "Bonus inconnu : %s",
