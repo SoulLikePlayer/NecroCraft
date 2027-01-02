@@ -9,6 +9,7 @@ import net.necrocraft.world.entity.monster.phantom.Mirage;
 import net.necrocraft.world.entity.monster.skeleton.Echoing;
 import net.necrocraft.world.entity.monster.skeleton.Huntsman;
 import net.necrocraft.world.entity.monster.skeleton.RimeBreaker;
+import net.necrocraft.world.entity.monster.zombie.CarrionToad;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
@@ -53,6 +54,12 @@ public class ModSpawnEvent {
                 SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 RimeBreaker::checkRimeBreakerSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+
+        event.register(ModEntity.CARRION_TOAD.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                CarrionToad::checkCarrionToadSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }

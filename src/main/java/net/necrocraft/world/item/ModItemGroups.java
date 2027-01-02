@@ -153,7 +153,9 @@ public class ModItemGroups {
 
                     ModItems.MIRAGE_SPAWN_EGG,
 
-                    ModItems.RIMEBREAKER_SPAWN_EGG
+                    ModItems.RIMEBREAKER_SPAWN_EGG,
+
+                    ModItems.CARRION_TOAD_SPAWN_EGG
             )
     );
 

@@ -280,6 +280,13 @@ public class ModItems{
                     .spawnEgg(ModEntity.RIMEBREAKER.get())
     );
 
+    public static final DeferredItem<@NotNull Item> CARRION_TOAD_SPAWN_EGG = register(
+            "carrion_toad_spawn_egg",
+            SpawnEggItem::new,
+            properties -> properties
+                    .spawnEgg(ModEntity.CARRION_TOAD.get())
+    );
+
     public static final DeferredItem<@NotNull AbstractBonusItem> SOLID_SKIN_BONUS_ITEM =
             registerBonus("solid_skin_bonus_item", SolidSkinBonusItem::new);
 

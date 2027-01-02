@@ -21,7 +21,8 @@
   "item.necrocraft.rimebreaker_tusk": "Défense de Brise-Givre",
   "item.necrocraft.rime_tusk_shard": "Eclat de défense de Brise-Givre",
   "item.necrocraft.carrion_bezoar": "Bézoard de charognard",
-
+  "item.necrocraft.scarlet_carrion_bezoar": "Bézoard écarlate de charognard",
+  "item.necrocraft.brown_carrion_bezoar": "Bézoard maron de charognard",
 
   "item.necrocraft.soul_totem": "Totem d’âme",
   "item.necrocraft.obedience_scepter": "Sceptre d’obéissance",
@@ -48,6 +49,7 @@
   "item.necrocraft.huntsman_spawn_egg": "Œuf d'apparition de Veneur",
   "item.necrocraft.skeleton_wolf_spawn_egg": "Œuf d'apparition de Loup squeletique",
   "item.necrocraft.rimebreaker_spawn_egg": "Œuf d'apparition de Brise-Givre ",
+  "item.necrocraft.carrion_toad_spawn_egg": "Œuf d'apparition de Crapeaux Charognard",
 
   "item.necrocraft.solid_skin_bonus_item": "Chair solide",
   "item.necrocraft.post_mortem_explosion_bonus_item": "Chair explosive",
@@ -106,6 +108,7 @@
   "entity.necrocraft.ignited_minions": "Embrasé",
   "entity.necrocraft.skeleton_wolf": "Loup squeletique",
   "entity.necrocraft.rimebreaker": "Brise-Givre",
+  "entity.necrocraft.carrion_toad": "Crapeaux charognard",
 
 
   "item.necrocraft.nemesis_shard.desc": "Ne l’utilisez pas sur un serviteur",

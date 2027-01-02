@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "necrocraft:mirage"
+    "necrocraft:mirage",
+    "necrocraft:carrion_toad"
   ]
 }
